@@ -2,21 +2,86 @@ test_that("get_round_value_sets_config works", {
   hub_path <- system.file("testhubs/v6/target_dir", package = "hubUtils")
   config_tasks <- read_config(hub_path)
 
-  expect_snapshot(
-    str(get_round_value_sets_config(config_tasks, round_id = "2022-10-22"))
-  )
-
-  # The v4 flusight hub has required task ID values
-  hub_path <- system.file("testhubs/v4/flusight", package = "hubUtils")
-  config_tasks <- read_config(hub_path)
-  expect_snapshot(
-    str(
-      get_round_value_sets_config(
-        config_tasks,
-        round_id = "2023-05-08",
-        required_vals_only = TRUE
+  v6_task_ids <- function(target) {
+    list(
+      reference_date = "2022-10-22",
+      target = target,
+      horizon = 1:2,
+      location = c("US", "01", "02"),
+      target_end_date = c(
+        "2022-10-22",
+        "2022-10-29",
+        "2022-11-05",
+        "2022-11-12",
+        "2022-11-19",
+        "2022-11-26",
+        "2022-12-03",
+        "2022-12-10",
+        "2022-12-17",
+        "2022-12-24",
+        "2022-12-31",
+        "2023-01-07",
+        "2023-01-14"
       )
     )
+  }
+  expect_identical(
+    get_round_value_sets_config(config_tasks, round_id = "2022-10-22"),
+    list(
+      list(
+        task_ids = v6_task_ids("flu_hosp_rate_cat"),
+        output_type_ids = list(
+          pmf = c("low", "moderate", "high", "very high")
+        )
+      ),
+      list(
+        task_ids = v6_task_ids("flu_hosp_rate"),
+        output_type_ids = list(cdf = 1:12)
+      ),
+      list(
+        task_ids = v6_task_ids("flu_hosp_inc"),
+        output_type_ids = list(
+          quantile = c(
+            0.025,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5,
+            0.6,
+            0.7,
+            0.8,
+            0.9,
+            0.975
+          ),
+          sample = NA,
+          mean = NA
+        )
+      )
+    )
+  )
+
+  # The v4 flusight hub has required task ID values. Both of its modeling tasks
+  # require the same values, and none of their output types is required.
+  hub_path <- system.file("testhubs/v4/flusight", package = "hubUtils")
+  config_tasks <- read_config(hub_path)
+  required_vals <- list(
+    task_ids = list(
+      forecast_date = "2023-05-08",
+      target = NA,
+      horizon = 2L,
+      target_date = NA,
+      location = "US"
+    ),
+    output_type_ids = purrr::set_names(list())
+  )
+  expect_identical(
+    get_round_value_sets_config(
+      config_tasks,
+      round_id = "2023-05-08",
+      required_vals_only = TRUE
+    ),
+    list(required_vals, required_vals)
   )
 })
 
