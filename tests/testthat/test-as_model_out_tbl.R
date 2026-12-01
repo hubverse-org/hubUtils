@@ -6,8 +6,21 @@ test_that("column renaming works", {
   output_type_col <- "output_type_rename"
 
   # Test successful column renaming
-  expect_snapshot(
-    str(as_model_out_tbl(x, output_type_col = output_type_col))
+  expected <- x[c(
+    "model_id",
+    "forecast_date",
+    "horizon",
+    "target",
+    "location",
+    "output_type_rename",
+    "output_type_id",
+    "value"
+  )]
+  names(expected)[names(expected) == "output_type_rename"] <- "output_type"
+  class(expected) <- c("model_out_tbl", "tbl_df", "tbl", "data.frame")
+  expect_identical(
+    as_model_out_tbl(x, output_type_col = output_type_col),
+    expected
   )
 
   # Test error in column renaming
