@@ -25,6 +25,8 @@
 #' Overrides `hub_con` argument if provided.
 #' @param remove_empty Logical. Whether to remove columns containing only `NA`.
 #'
+#' @seealso [as_model_out_subclass] to convert a `model_out_tbl` to an
+#'   output-type subclass.
 #' @return A `model_out_tbl` class object.
 #' @export
 #'

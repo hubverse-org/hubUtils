@@ -61,3 +61,7 @@ Convert model output to a \code{model_out_tbl} class object.
 \examples{
 as_model_out_tbl(hub_con_output)
 }
+\seealso{
+\link{as_model_out_subclass} to convert a \code{model_out_tbl} to an
+output-type subclass.
+}
