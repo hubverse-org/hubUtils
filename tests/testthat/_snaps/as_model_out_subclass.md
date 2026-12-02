@@ -147,7 +147,7 @@
     Condition
       Error in `as_model_out_sample()`:
       x Samples are expected to be joint across task IDs "horizon" and "target", but 2 incomplete samples do not have rows for every "horizon" or "target" value in the data for the same model_id and `compound_taskid_set` values, as required.
-      i Omit `compound_taskid_set` to convert the samples to marginal.
+      i If the samples are not meant to be joint, omit `compound_taskid_set` to get marginal sample output.
       i If `model_out_tbl` combines model_tasks entries or rounds whose samples are drawn differently, consider converting each separately.
       i See the sample output type docs (<https://docs.hubverse.io/en/latest/user-guide/sample-output-type.html>).
 
@@ -180,7 +180,7 @@
     Condition
       Error in `as_model_out_sample()`:
       x Samples are expected to be joint across task ID "horizon", but 1 incomplete sample does not have rows for every "horizon" value in the data for the same model_id and `compound_taskid_set` values, as required.
-      i Omit `compound_taskid_set` to convert the samples to marginal.
+      i If the samples are not meant to be joint, omit `compound_taskid_set` to get marginal sample output.
       i If `model_out_tbl` combines model_tasks entries or rounds whose samples are drawn differently, consider converting each separately.
       i See the sample output type docs (<https://docs.hubverse.io/en/latest/user-guide/sample-output-type.html>).
 

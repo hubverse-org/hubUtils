@@ -37,7 +37,9 @@
 #' The constructors check structure only:
 #' * the `output_type_id` of quantile output must be numeric or convertible
 #'   to numeric, and is converted to numeric;
-#' * the `output_type_id` of pmf output must be character or factor;
+#' * the `output_type_id` of pmf output must be character or factor, and is
+#'   converted to a factor: unordered for a nominal pmf, and ordered by
+#'   `output_type_id_order` for an ordinal pmf;
 #' * every `output_type_id` of an ordinal pmf must be listed in
 #'   `output_type_id_order`;
 #' * each sample in joint sample output must be complete, as described in the
@@ -59,8 +61,8 @@
 #' location. If a model's output for location `"US"` has rows for horizons 1 to
 #' 4, each of that model's samples for `"US"` must have rows for all four
 #' horizons, because downstream tools read each sample as one draw across them.
-#' A sample with rows for horizons 1 and 2 only is incomplete, and so is a
-#' separate sample for each horizon.
+#' A sample with rows for horizons 1 and 2 only is incomplete. So are samples
+#' drawn separately for each horizon, each with rows for one horizon only.
 #'
 #' The same holds for any `compound_taskid_set`. For one `model_id`, the rows
 #' with the same `compound_taskid_set` values form a compound modeling task. The
@@ -110,12 +112,22 @@
 #' `c("reference_date", "location", "target")`, the conversion succeeds,
 #' because each sample is then expected to be joint across horizons only again.
 #'
+#' Construct the object from the data you plan to pass to downstream tools,
+#' after any filtering or other changes. The constructors check the object when
+#' it is created. A modified object keeps its class and attributes, for example
+#' after `dplyr::filter()` or `dplyr::select()`, but its data is not checked
+#' against them again. To check a modified object, call the constructor on it
+#' again with the same `output_type_id_order` or `compound_taskid_set`.
+#' Without them, the constructor returns a nominal pmf or marginal samples.
+#'
 #' @param model_out_tbl A `model_out_tbl` object, as returned by
 #'   [as_model_out_tbl()]. Other objects are an error.
 #' @param ... Not used by the methods in hubUtils.
 #' @param output_type_id_order A character vector of the pmf categories, in
 #'   order. Supply it for an ordinal pmf. Every category in the data must be
-#'   listed. The default, `NULL`, returns a nominal pmf.
+#'   listed. `output_type_id` is converted to an ordered factor with levels in
+#'   this order. The default, `NULL`, returns a nominal pmf, with
+#'   `output_type_id` as an unordered factor.
 #' @param compound_taskid_set A character vector of task ID column names. Supply
 #'   it for joint sample output. The default, `NULL`, returns marginal sample
 #'   output, as does a set that lists every task ID column. See the Joint
@@ -273,10 +285,16 @@ as_model_out_pmf.model_out_tbl <- function(
   )
 
   if (is.null(output_type_id_order)) {
+    x[["output_type_id"]] <- factor(x[["output_type_id"]], ordered = FALSE)
     return(new_model_out_subclass(x, c("nominal", "pmf")))
   }
   check_character_set(output_type_id_order)
   check_categories_listed(x[["output_type_id"]], output_type_id_order)
+  x[["output_type_id"]] <- factor(
+    x[["output_type_id"]],
+    levels = output_type_id_order,
+    ordered = TRUE
+  )
   new_model_out_subclass(
     x,
     c("ordinal", "pmf"),
@@ -511,16 +529,18 @@ check_compound_taskid_cols <- function(
 #' Within one, a sample is the rows of one `output_type_id`. Consumers of
 #' joint sample output read each sample as one draw of every combination of
 #' `joint_across` values in the data for its compound modeling task, so each
-#' sample must have rows for all of them. A sample
-#' drawn separately for each value of a `joint_across` task ID, which is
-#' finer than the set, fails this too. A sample may span several compound
+#' sample must have rows for all of them. Samples drawn separately for each
+#' value of a `joint_across` task ID, each with rows for one value only, are
+#' finer than the set and fail this too. A sample may span several compound
 #' modeling tasks, which makes it coarser than the set. That is valid, and
 #' each compound modeling task it spans is checked on its own.
 #' `inform_spanning_samples()` reports how many such samples there are.
 #'
-#' On failure, the error proposes a set that the samples cover, where adding
-#' the `joint_across` task IDs that incomplete samples do not cover gives
-#' one.
+#' On failure, the error can propose a new set: `compound_taskid_set` plus
+#' the `joint_across` task IDs that the incomplete samples do not cover. The
+#' set is proposed only if every sample is complete under it. If no
+#' `joint_across` task ID would be left, the error suggests omitting the set
+#' instead.
 #' @noRd
 check_samples_complete <- function(
   x,
@@ -700,7 +720,8 @@ fix_bullet <- function(x, compound_taskid_set, joint_across, uncovered) {
   remaining <- setdiff(joint_across, uncovered)
   if (length(remaining) == 0L) {
     return(c(
-      "i" = "Omit {.arg compound_taskid_set} to convert the samples to marginal."
+      "i" = "If the samples are not meant to be joint, omit
+             {.arg compound_taskid_set} to get marginal sample output."
     ))
   }
   proposed <- c(compound_taskid_set, uncovered)

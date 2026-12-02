@@ -7,8 +7,8 @@
 get_joint_across(compound_taskid_set, task_ids, call = rlang::current_env())
 }
 \arguments{
-\item{compound_taskid_set}{A character vector of task IDs: the compound
-task ID set.}
+\item{compound_taskid_set}{A character vector of task IDs that comprise
+the compound task ID set.}
 
 \item{task_ids}{A character vector of all task IDs, such as the task ID
 columns of model output or the task IDs of a round in a hub config.}

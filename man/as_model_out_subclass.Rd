@@ -48,7 +48,9 @@ as_model_out_sample(model_out_tbl, ...)
 
 \item{output_type_id_order}{A character vector of the pmf categories, in
 order. Supply it for an ordinal pmf. Every category in the data must be
-listed. The default, \code{NULL}, returns a nominal pmf.}
+listed. \code{output_type_id} is converted to an ordered factor with levels in
+this order. The default, \code{NULL}, returns a nominal pmf, with
+\code{output_type_id} as an unordered factor.}
 
 \item{compound_taskid_set}{A character vector of task ID column names. Supply
 it for joint sample output. The default, \code{NULL}, returns marginal sample
@@ -101,7 +103,9 @@ The constructors check structure only:
 \itemize{
 \item the \code{output_type_id} of quantile output must be numeric or convertible
 to numeric, and is converted to numeric;
-\item the \code{output_type_id} of pmf output must be character or factor;
+\item the \code{output_type_id} of pmf output must be character or factor, and is
+converted to a factor: unordered for a nominal pmf, and ordered by
+\code{output_type_id_order} for an ordinal pmf;
 \item every \code{output_type_id} of an ordinal pmf must be listed in
 \code{output_type_id_order};
 \item each sample in joint sample output must be complete, as described in the
@@ -123,8 +127,8 @@ is a trajectory, one possible path of the forecast across horizons for one
 location. If a model's output for location \code{"US"} has rows for horizons 1 to
 4, each of that model's samples for \code{"US"} must have rows for all four
 horizons, because downstream tools read each sample as one draw across them.
-A sample with rows for horizons 1 and 2 only is incomplete, and so is a
-separate sample for each horizon.
+A sample with rows for horizons 1 and 2 only is incomplete. So are samples
+drawn separately for each horizon, each with rows for one horizon only.
 
 The same holds for any \code{compound_taskid_set}. For one \code{model_id}, the rows
 with the same \code{compound_taskid_set} values form a compound modeling task. The
@@ -175,6 +179,14 @@ expected to be joint across both targets, and no sample has rows for both.
 With \code{"target"} added to the set,
 \code{c("reference_date", "location", "target")}, the conversion succeeds,
 because each sample is then expected to be joint across horizons only again.
+
+Construct the object from the data you plan to pass to downstream tools,
+after any filtering or other changes. The constructors check the object when
+it is created. A modified object keeps its class and attributes, for example
+after \code{dplyr::filter()} or \code{dplyr::select()}, but its data is not checked
+against them again. To check a modified object, call the constructor on it
+again with the same \code{output_type_id_order} or \code{compound_taskid_set}.
+Without them, the constructor returns a nominal pmf or marginal samples.
 }
 
 \examples{

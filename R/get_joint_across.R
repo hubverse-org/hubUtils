@@ -5,8 +5,8 @@
 #' task IDs, for example a trajectory across horizons. scoringutils takes them
 #' as the `joint_across` argument of `as_forecast_multivariate_sample()`.
 #'
-#' @param compound_taskid_set A character vector of task IDs: the compound
-#'   task ID set.
+#' @param compound_taskid_set A character vector of task IDs that comprise
+#'   the compound task ID set.
 #' @param task_ids A character vector of all task IDs, such as the task ID
 #'   columns of model output or the task IDs of a round in a hub config.
 #' @param call The execution environment of the function to name in error

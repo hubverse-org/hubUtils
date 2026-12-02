@@ -77,6 +77,43 @@ test_that("an order may list categories the data does not hold", {
   expect_equal(attr(x, "output_type_id_order"), order)
 })
 
+test_that("pmf output_type_id becomes a factor of its statistical type", {
+  chr <- pmf_tbl()
+  fct <- chr
+  fct$output_type_id <- factor(fct$output_type_id)
+  expect_identical(levels(fct$output_type_id), c("high", "low", "moderate"))
+  ord <- chr
+  ord$output_type_id <- factor(
+    ord$output_type_id,
+    levels = c("high", "low", "moderate"),
+    ordered = TRUE
+  )
+
+  # An ordinal pmf is an ordered factor in `output_type_id_order`, whatever
+  # the input type.
+  order <- c("low", "moderate", "high", "very high")
+  ordinal <- factor(
+    c("low", "moderate", "high"),
+    levels = order,
+    ordered = TRUE
+  )
+  for (tbl in list(chr, fct, ord)) {
+    expect_identical(
+      as_model_out_pmf(tbl, output_type_id_order = order)$output_type_id,
+      ordinal
+    )
+  }
+
+  # A nominal pmf is an unordered factor. Input factor levels are kept.
+  nominal <- factor(
+    c("low", "moderate", "high"),
+    levels = c("high", "low", "moderate")
+  )
+  for (tbl in list(chr, fct, ord)) {
+    expect_identical(as_model_out_pmf(tbl)$output_type_id, nominal)
+  }
+})
+
 test_that("a compound_taskid_set makes a sample joint", {
   tbl <- sample_tbl()
   tbl <- tbl[tbl$model_id == "team1-model", ]
