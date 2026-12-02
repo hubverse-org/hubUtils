@@ -52,8 +52,8 @@
 #' @section Joint samples:
 #' In joint sample output, each sample is a draw across the values of some task
 #' IDs, and `compound_taskid_set` sets which. For example, take task IDs
-#' `location` and `horizon`, and `compound_taskid_set = "location"`. For one
-#' `model_id`, the rows for one location form a compound modeling task (see
+#' `location` and `horizon`, and `compound_taskid_set = "location"`. The rows
+#' for one location form a compound modeling task (see
 #' [compound modeling tasks](
 #' https://docs.hubverse.io/en/latest/user-guide/sample-output-type.html#compound-modeling-tasks
 #' )). `horizon` is not in the set, so it is a joint across task ID: each sample
@@ -64,12 +64,13 @@
 #' A sample with rows for horizons 1 and 2 only is incomplete. So are samples
 #' drawn separately for each horizon, each with rows for one horizon only.
 #'
-#' The same holds for any `compound_taskid_set`. For one `model_id`, the rows
-#' with the same `compound_taskid_set` values form a compound modeling task. The
-#' task IDs not in the set are the joint across task IDs, and each sample must
-#' have rows for every combination of their values in its compound modeling
-#' task. Incomplete samples are an error, and the error message proposes a
-#' `compound_taskid_set` under which every sample is complete, where one exists.
+#' The same holds for any `compound_taskid_set`. The rows with the same
+#' `compound_taskid_set` values form a compound modeling task. The task IDs
+#' not in the set are the joint across task IDs, and each sample must have
+#' rows for every combination of their values in its model's rows of its
+#' compound modeling task. Incomplete samples are an error, and the error
+#' message proposes a `compound_taskid_set` under which every sample is
+#' complete, where one exists.
 #'
 #' A sample may also span several compound modeling tasks. In the example above,
 #' with `compound_taskid_set = "location"`, a sample drawn across all locations
@@ -524,14 +525,16 @@ check_compound_taskid_cols <- function(
 
 #' Check that every sample covers its compound modeling task
 #'
-#' A compound modeling task is the rows that share `model_id` and the
-#' `compound_taskid_set` values, numbered `compound_idx` in the hubverse docs.
-#' Within one, a sample is the rows of one `output_type_id`. Consumers of
-#' joint sample output read each sample as one draw of every combination of
-#' `joint_across` values in the data for its compound modeling task, so each
-#' sample must have rows for all of them. Samples drawn separately for each
-#' value of a `joint_across` task ID, each with rows for one value only, are
-#' finer than the set and fail this too. A sample may span several compound
+#' A compound modeling task is the rows with the same `compound_taskid_set`
+#' values, numbered `compound_idx` in the hubverse docs. Sample IDs are unique
+#' only within one model's output, so samples are identified and checked
+#' within each model's rows of a compound modeling task. Within those rows, the
+#' rows with the same `output_type_id` value, the sample ID, form one sample.
+#' Consumers of joint sample output read each sample as one draw of every
+#' combination of `joint_across` values in its model's rows of its compound
+#' modeling task, so each sample must have rows for all of them. Samples drawn
+#' separately for each value of a `joint_across` task ID, each with rows for
+#' one value only, are finer than the set and fail this too. A sample may span several compound
 #' modeling tasks, which makes it coarser than the set. That is valid, and
 #' each compound modeling task it spans is checked on its own.
 #' `inform_spanning_samples()` reports how many such samples there are.
@@ -625,67 +628,74 @@ inform_spanning_samples <- function(x, sample_id) {
   invisible(NULL)
 }
 
-#' Number compound modeling tasks and the samples within them
+#' Number each model's compound modeling tasks and the samples within them
 #'
-#' `sample_id` identifies a sample within one compound modeling task, so a
-#' coarser sample has one `sample_id` in each compound modeling task it spans.
+#' `model_compound_idx` identifies one model's rows of one compound modeling
+#' task. `sample_id` identifies a sample within those rows, so a coarser
+#' sample has one `sample_id` in each compound modeling task it spans.
 #' @noRd
 compound_sample_ids <- function(x, compound_taskid_set) {
-  compound_idx <- vctrs::vec_group_id(x[c("model_id", compound_taskid_set)])
-  sample_id <- vctrs::vec_group_id(
-    vctrs::data_frame(compound_idx = compound_idx, id = x[["output_type_id"]])
+  model_compound_idx <- vctrs::vec_group_id(
+    x[c("model_id", compound_taskid_set)]
   )
-  list(compound_idx = compound_idx, sample_id = sample_id)
+  sample_id <- vctrs::vec_group_id(
+    vctrs::data_frame(
+      model_compound_idx = model_compound_idx,
+      id = x[["output_type_id"]]
+    )
+  )
+  list(model_compound_idx = model_compound_idx, sample_id = sample_id)
 }
 
 #' Find the samples that do not cover their compound modeling task
 #'
 #' Returns `rows`, a logical vector marking the first row of each incomplete
-#' sample in each compound modeling task, with the ids `compound_idx` and
+#' sample in each compound modeling task, with the ids `model_compound_idx` and
 #' `sample_id` and the per-sample flags `incomplete` that
 #' `uncovered_task_ids()` reuses.
 #' @noRd
 incomplete_samples <- function(x, compound_taskid_set, joint_across) {
   ids <- compound_sample_ids(x, compound_taskid_set)
-  compound_idx <- ids$compound_idx
+  model_compound_idx <- ids$model_compound_idx
   sample_id <- ids$sample_id
   incomplete <- fewer_values(
-    compound_idx,
+    model_compound_idx,
     sample_id,
     vctrs::vec_group_id(x[joint_across])
   )
   first_rows <- !duplicated(sample_id)
   list(
     rows = first_rows & incomplete[sample_id],
-    compound_idx = compound_idx,
+    model_compound_idx = model_compound_idx,
     sample_id = sample_id,
     incomplete = incomplete
   )
 }
 
-#' Flag samples with fewer distinct values than their compound modeling task
+#' Flag samples with fewer distinct values than their model's rows of their
+#' compound modeling task
 #'
 #' `value_id` identifies each row's value, or combination of values. A
-#' sample's values are a subset of its compound modeling task's, so fewer
-#' distinct values means some are missing.
+#' sample's values are a subset of those of its model's rows of its compound
+#' modeling task, so fewer distinct values means some are missing.
 #' @noRd
-fewer_values <- function(compound_idx, sample_id, value_id) {
-  sample_compound_idx <- compound_idx[!duplicated(sample_id)]
+fewer_values <- function(model_compound_idx, sample_id, value_id) {
+  sample_model_compound_idx <- model_compound_idx[!duplicated(sample_id)]
   sample_value <- !duplicated(
     vctrs::vec_group_id(vctrs::data_frame(sample = sample_id, value = value_id))
   )
   n_sample <- tabulate(
     sample_id[sample_value],
-    nbins = length(sample_compound_idx)
+    nbins = length(sample_model_compound_idx)
   )
   compound_value <- !duplicated(vctrs::vec_group_id(
-    vctrs::data_frame(compound_idx = compound_idx, value = value_id)
+    vctrs::data_frame(model_compound_idx = model_compound_idx, value = value_id)
   ))
   n_compound <- tabulate(
-    compound_idx[compound_value],
-    nbins = max(compound_idx)
+    model_compound_idx[compound_value],
+    nbins = max(model_compound_idx)
   )
-  n_sample < n_compound[sample_compound_idx]
+  n_sample < n_compound[sample_model_compound_idx]
 }
 
 #' Find the `joint_across` task IDs that incomplete samples lack values of
@@ -695,7 +705,7 @@ uncovered_task_ids <- function(x, joint_across, incomplete) {
     x[joint_across],
     function(col) {
       fewer <- fewer_values(
-        incomplete$compound_idx,
+        incomplete$model_compound_idx,
         incomplete$sample_id,
         vctrs::vec_group_id(col)
       )

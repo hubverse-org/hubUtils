@@ -120,8 +120,8 @@ present) are not checked.
 
 In joint sample output, each sample is a draw across the values of some task
 IDs, and \code{compound_taskid_set} sets which. For example, take task IDs
-\code{location} and \code{horizon}, and \code{compound_taskid_set = "location"}. For one
-\code{model_id}, the rows for one location form a compound modeling task (see
+\code{location} and \code{horizon}, and \code{compound_taskid_set = "location"}. The rows
+for one location form a compound modeling task (see
 \href{https://docs.hubverse.io/en/latest/user-guide/sample-output-type.html#compound-modeling-tasks}{compound modeling tasks}). \code{horizon} is not in the set, so it is a joint across task ID: each sample
 is a trajectory, one possible path of the forecast across horizons for one
 location. If a model's output for location \code{"US"} has rows for horizons 1 to
@@ -130,12 +130,13 @@ horizons, because downstream tools read each sample as one draw across them.
 A sample with rows for horizons 1 and 2 only is incomplete. So are samples
 drawn separately for each horizon, each with rows for one horizon only.
 
-The same holds for any \code{compound_taskid_set}. For one \code{model_id}, the rows
-with the same \code{compound_taskid_set} values form a compound modeling task. The
-task IDs not in the set are the joint across task IDs, and each sample must
-have rows for every combination of their values in its compound modeling
-task. Incomplete samples are an error, and the error message proposes a
-\code{compound_taskid_set} under which every sample is complete, where one exists.
+The same holds for any \code{compound_taskid_set}. The rows with the same
+\code{compound_taskid_set} values form a compound modeling task. The task IDs
+not in the set are the joint across task IDs, and each sample must have
+rows for every combination of their values in its model's rows of its
+compound modeling task. Incomplete samples are an error, and the error
+message proposes a \code{compound_taskid_set} under which every sample is
+complete, where one exists.
 
 A sample may also span several compound modeling tasks. In the example above,
 with \code{compound_taskid_set = "location"}, a sample drawn across all locations
