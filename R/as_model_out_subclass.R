@@ -142,10 +142,8 @@
 #' @name as_model_out_subclass
 #' @examples
 #' model_out_tbl <- as_model_out_tbl(hub_con_output)
-#' quantile <- as_model_out_quantile(model_out_tbl)
-#' class(quantile)
 #' # `output_type_id` is converted to numeric.
-#' head(quantile$output_type_id)
+#' as_model_out_quantile(model_out_tbl)
 #'
 #' pmf <- as_model_out_tbl(data.frame(
 #'   model_id = "team1-model",
@@ -155,14 +153,10 @@
 #'   value = c(0.2, 0.5, 0.3)
 #' ))
 #' # Without an order, a pmf is nominal.
-#' class(as_model_out_pmf(pmf))
-#' # With an order, a pmf is ordinal and stores the order.
-#' ordinal <- as_model_out_pmf(
-#'   pmf,
-#'   output_type_id_order = c("low", "moderate", "high")
-#' )
-#' class(ordinal)
-#' attr(ordinal, "output_type_id_order")
+#' as_model_out_pmf(pmf)
+#' # With an order, a pmf is ordinal, and `output_type_id` is an ordered
+#' # factor.
+#' as_model_out_pmf(pmf, output_type_id_order = c("low", "moderate", "high"))
 #'
 #' sample <- expand.grid(
 #'   model_id = "team1-model",
@@ -176,13 +170,11 @@
 #' sample$output_type_id <- paste(sample$location, sample$output_type_id)
 #' sample$value <- seq_len(nrow(sample))
 #' sample <- as_model_out_tbl(sample)
-#' # Without a compound_taskid_set, a sample is marginal.
-#' class(as_model_out_sample(sample))
-#' # With one, a sample is joint. Here each sample is a trajectory across
+#' # Without a compound_taskid_set, samples are marginal.
+#' as_model_out_sample(sample)
+#' # With one, samples are joint. Here each sample is a trajectory across
 #' # horizons for one location.
-#' joint <- as_model_out_sample(sample, compound_taskid_set = "location")
-#' class(joint)
-#' attr(joint, "compound_taskid_set")
+#' as_model_out_sample(sample, compound_taskid_set = "location")
 NULL
 
 #' @rdname as_model_out_subclass
