@@ -12,3 +12,67 @@ template:
 development:
   mode: auto
 
+
+reference:
+  - title: Hub configuration
+    desc: >
+      Read hub configuration and model metadata files, and get hub-level
+      settings from them.
+    contents:
+      - read_config
+      - read_config_file
+      - as_config
+      - read_model_metadata
+      - get_hub_timezone
+  - title: Rounds and model tasks
+    desc: >
+      Get the rounds, model tasks, task IDs and output types a hub's
+      `tasks.json` config sets, and the values they allow.
+    contents:
+      - starts_with("get_round_")
+      - starts_with("get_task_id_")
+      - get_config_tid
+      - get_derived_task_ids_config
+  - title: Target data configuration
+    desc: >
+      Get the properties a hub's `target-data.json` config sets.
+    contents:
+      - target-data-utils
+  - title: Schemas and schema versions
+    desc: >
+      Get the hubverse JSON schemas, and find and compare the schema version a
+      hub's config uses.
+    contents:
+      - starts_with("get_schema")
+      - get_version_config
+      - extract_schema_version
+      - starts_with("version_")
+      - starts_with("is_v3_")
+      - check_deprecated_schema
+  - title: Model output
+    desc: >
+      Convert model output to a `model_out_tbl` or one of its output-type
+      subclasses, and work with its columns.
+    contents:
+      - as_model_out_tbl
+      - validate_model_out_tbl
+      - as_model_out_subclass
+      - get_joint_across
+      - convert_output_type
+      - model_id_merge
+      - subset_task_id_cols
+      - subset_task_id_names
+  - title: URLs and cloud storage
+    desc: >
+      Check URLs and build URLs to files in cloud storage.
+    contents:
+      - create_s3_url
+      - is_github_repo_url
+      - is_github_url
+      - is_s3_base_fs
+      - is_url
+      - is_valid_url
+  - title: Data
+    contents:
+      - hub_con_output
+      - std_colnames
