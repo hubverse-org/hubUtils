@@ -34,9 +34,9 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="hub-configuration">Hub configuration<a class="anchor" aria-label="anchor" href="#hub-configuration"></a></h2>
 
-
+      <div class="section-desc"><p>Read hub configuration and model metadata files, and get hub-level settings from them.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -45,6 +45,20 @@
 
       <dl><dt>
 
+          <code><a href="read_config.html">read_config()</a></code>
+
+        </dt>
+        <dd>Read a hub config file into R</dd>
+
+        <dt>
+
+          <code><a href="read_config_file.html">read_config_file()</a></code>
+
+        </dt>
+        <dd>Read a JSON config file from a path</dd>
+
+        <dt>
+
           <code><a href="as_config.html">as_config()</a></code>
 
         </dt>
@@ -52,59 +66,10 @@
 
         <dt>
 
-          <code><a href="as_model_out_subclass.html">as_model_out_quantile()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_cdf()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_mean()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_median()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_pmf()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_sample()</a></code>
+          <code><a href="read_model_metadata.html">read_model_metadata()</a></code>
 
         </dt>
-        <dd>Convert a <code>model_out_tbl</code> to an output-type subclass</dd>
-
-        <dt>
-
-          <code><a href="as_model_out_tbl.html">as_model_out_tbl()</a></code>
-
-        </dt>
-        <dd>Convert model output to a <code>model_out_tbl</code> class object.</dd>
-
-        <dt>
-
-          <code><a href="check_deprecated_schema.html">check_deprecated_schema()</a></code>
-
-        </dt>
-        <dd>Check whether a config file is using a deprecated schema</dd>
-
-        <dt>
-
-          <code><a href="convert_output_type.html">convert_output_type()</a></code>
-
-        </dt>
-        <dd>Transform between output types</dd>
-
-        <dt>
-
-          <code><a href="create_s3_url.html">create_s3_url()</a></code>
-
-        </dt>
-        <dd>Create a URL to a file in an S3 bucket</dd>
-
-        <dt>
-
-          <code><a href="extract_schema_version.html">extract_schema_version()</a></code>
-
-        </dt>
-        <dd>Extract the schema version from a schema <code>id</code> or config <code>schema_version</code> property character string</dd>
-
-        <dt>
-
-          <code><a href="get_config_tid.html">get_config_tid()</a></code>
-
-        </dt>
-        <dd>Get the name of the output type id column based on the schema version</dd>
-
-        <dt>
-
-          <code><a href="get_derived_task_ids_config.html">get_derived_task_ids_config()</a></code> <code><a href="get_derived_task_ids_config.html">get_config_derived_task_ids()</a></code>
-
-        </dt>
-        <dd>Get hub or round level derived task IDs</dd>
+        <dd>Read a model metadata file into R</dd>
 
         <dt>
 
@@ -112,15 +77,17 @@
 
         </dt>
         <dd>Get hub configuration fields</dd>
+      </dl></div><div class="section level2">
+      <h2 id="rounds-and-model-tasks">Rounds and model tasks<a class="anchor" aria-label="anchor" href="#rounds-and-model-tasks"></a></h2>
 
-        <dt>
+      <div class="section-desc"><p>Get the rounds, model tasks, task IDs and output types a hub’s <code>tasks.json</code> config sets, and the values they allow.</p></div>
 
-          <code><a href="get_joint_across.html">get_joint_across()</a></code>
+      <dl></dl></div><div class="section level2">
 
-        </dt>
-        <dd>Get the task IDs that samples are joint across</dd>
 
-        <dt>
+
+
+      <dl><dt>
 
           <code><a href="get_round_config.html">get_round_config()</a></code>
 
@@ -164,6 +131,66 @@
 
         <dt>
 
+          <code><a href="get_task_id_names.html">get_task_id_names()</a></code>
+
+        </dt>
+        <dd>Get hub task IDs</dd>
+
+        <dt>
+
+          <code><a href="get_task_id_type.html">get_task_id_type()</a></code>
+
+        </dt>
+        <dd>Get the data type of a task ID</dd>
+
+        <dt>
+
+          <code><a href="get_task_id_values.html">get_task_id_values()</a></code>
+
+        </dt>
+        <dd>Get the values a task ID takes</dd>
+
+        <dt>
+
+          <code><a href="get_config_tid.html">get_config_tid()</a></code>
+
+        </dt>
+        <dd>Get the name of the output type id column based on the schema version</dd>
+
+        <dt>
+
+          <code><a href="get_derived_task_ids_config.html">get_derived_task_ids_config()</a></code> <code><a href="get_derived_task_ids_config.html">get_config_derived_task_ids()</a></code>
+
+        </dt>
+        <dd>Get hub or round level derived task IDs</dd>
+      </dl></div><div class="section level2">
+      <h2 id="target-data-configuration">Target data configuration<a class="anchor" aria-label="anchor" href="#target-data-configuration"></a></h2>
+
+      <div class="section-desc"><p>Get the properties a hub’s <code>target-data.json</code> config sets.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="target-data-utils.html">get_date_col()</a></code> <code><a href="target-data-utils.html">get_observable_unit()</a></code> <code><a href="target-data-utils.html">get_versioned()</a></code> <code><a href="target-data-utils.html">get_has_output_type_ids()</a></code> <code><a href="target-data-utils.html">get_non_task_id_schema()</a></code> <code><a href="target-data-utils.html">has_target_data_config()</a></code>
+
+        </dt>
+        <dd>Get target data configuration properties</dd>
+      </dl></div><div class="section level2">
+      <h2 id="schemas-and-schema-versions">Schemas and schema versions<a class="anchor" aria-label="anchor" href="#schemas-and-schema-versions"></a></h2>
+
+      <div class="section-desc"><p>Get the hubverse JSON schemas, and find and compare the schema version a hub’s config uses.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
           <code><a href="get_schema.html">get_schema()</a></code>
 
         </dt>
@@ -192,27 +219,6 @@
 
         <dt>
 
-          <code><a href="get_task_id_names.html">get_task_id_names()</a></code>
-
-        </dt>
-        <dd>Get hub task IDs</dd>
-
-        <dt>
-
-          <code><a href="get_task_id_type.html">get_task_id_type()</a></code>
-
-        </dt>
-        <dd>Get the data type of a task ID</dd>
-
-        <dt>
-
-          <code><a href="get_task_id_values.html">get_task_id_values()</a></code>
-
-        </dt>
-        <dd>Get the values a task ID takes</dd>
-
-        <dt>
-
           <code><a href="get_version_config.html">get_version_config()</a></code> <code><a href="get_version_config.html">get_version_file()</a></code> <code><a href="get_version_config.html">get_version_hub()</a></code>
 
         </dt>
@@ -220,10 +226,126 @@
 
         <dt>
 
-          <code><a href="hub_con_output.html">hub_con_output</a></code>
+          <code><a href="extract_schema_version.html">extract_schema_version()</a></code>
 
         </dt>
-        <dd>Example Hub model output data</dd>
+        <dd>Extract the schema version from a schema <code>id</code> or config <code>schema_version</code> property character string</dd>
+
+        <dt>
+
+          <code><a href="version_equal.html">version_equal()</a></code> <code><a href="version_equal.html">version_gte()</a></code> <code><a href="version_equal.html">version_gt()</a></code> <code><a href="version_equal.html">version_lte()</a></code> <code><a href="version_equal.html">version_lt()</a></code>
+
+        </dt>
+        <dd>Compare hub config <code>schema_version</code>s to specific version numbers from a variety of sources</dd>
+
+        <dt>
+
+          <code><a href="is_v3_config.html">is_v3_config()</a></code>
+
+        </dt>
+        <dd>Is config list representation using v3.0.0 schema?</dd>
+
+        <dt>
+
+          <code><a href="is_v3_config_file.html">is_v3_config_file()</a></code>
+
+        </dt>
+        <dd>Is config file using v3.0.0 schema?</dd>
+
+        <dt>
+
+          <code><a href="is_v3_hub.html">is_v3_hub()</a></code>
+
+        </dt>
+        <dd>Is hub configured using v3.0.0 schema?</dd>
+
+        <dt>
+
+          <code><a href="check_deprecated_schema.html">check_deprecated_schema()</a></code>
+
+        </dt>
+        <dd>Check whether a config file is using a deprecated schema</dd>
+      </dl></div><div class="section level2">
+      <h2 id="model-output">Model output<a class="anchor" aria-label="anchor" href="#model-output"></a></h2>
+
+      <div class="section-desc"><p>Convert model output to a <code>model_out_tbl</code> or one of its output-type subclasses, and work with its columns.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="as_model_out_tbl.html">as_model_out_tbl()</a></code>
+
+        </dt>
+        <dd>Convert model output to a <code>model_out_tbl</code> class object.</dd>
+
+        <dt>
+
+          <code><a href="validate_model_out_tbl.html">validate_model_out_tbl()</a></code>
+
+        </dt>
+        <dd>Validate a <code>model_out_tbl</code> object.</dd>
+
+        <dt>
+
+          <code><a href="as_model_out_subclass.html">as_model_out_quantile()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_cdf()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_mean()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_median()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_pmf()</a></code> <code><a href="as_model_out_subclass.html">as_model_out_sample()</a></code>
+
+        </dt>
+        <dd>Convert a <code>model_out_tbl</code> to an output-type subclass</dd>
+
+        <dt>
+
+          <code><a href="get_joint_across.html">get_joint_across()</a></code>
+
+        </dt>
+        <dd>Get the task IDs that samples are joint across</dd>
+
+        <dt>
+
+          <code><a href="convert_output_type.html">convert_output_type()</a></code>
+
+        </dt>
+        <dd>Transform between output types</dd>
+
+        <dt>
+
+          <code><a href="model_id_merge.html">model_id_merge()</a></code> <code><a href="model_id_merge.html">model_id_split()</a></code>
+
+        </dt>
+        <dd>Merge/Split model output tbl <code>model_id</code> column</dd>
+
+        <dt>
+
+          <code><a href="subset_task_id_cols.html">subset_task_id_cols()</a></code> <code><a href="subset_task_id_cols.html">subset_std_cols()</a></code>
+
+        </dt>
+        <dd>Subset a <code>model_out_tbl</code> or submission <code>tbl</code>.</dd>
+
+        <dt>
+
+          <code><a href="subset_task_id_names.html">subset_task_id_names()</a></code>
+
+        </dt>
+        <dd>Subset a vector of column names to only include task IDs</dd>
+      </dl></div><div class="section level2">
+      <h2 id="urls-and-cloud-storage">URLs and cloud storage<a class="anchor" aria-label="anchor" href="#urls-and-cloud-storage"></a></h2>
+
+      <div class="section-desc"><p>Check URLs and build URLs to files in cloud storage.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="create_s3_url.html">create_s3_url()</a></code>
+
+        </dt>
+        <dd>Create a URL to a file in an S3 bucket</dd>
 
         <dt>
 
@@ -255,59 +377,26 @@
 
         <dt>
 
-          <code><a href="is_v3_config.html">is_v3_config()</a></code>
-
-        </dt>
-        <dd>Is config list representation using v3.0.0 schema?</dd>
-
-        <dt>
-
-          <code><a href="is_v3_config_file.html">is_v3_config_file()</a></code>
-
-        </dt>
-        <dd>Is config file using v3.0.0 schema?</dd>
-
-        <dt>
-
-          <code><a href="is_v3_hub.html">is_v3_hub()</a></code>
-
-        </dt>
-        <dd>Is hub configured using v3.0.0 schema?</dd>
-
-        <dt>
-
           <code><a href="is_valid_url.html">is_valid_url()</a></code>
 
         </dt>
         <dd>Determine if a URL is valid and reachable</dd>
+      </dl></div><div class="section level2">
+      <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a></h2>
 
-        <dt>
 
-          <code><a href="model_id_merge.html">model_id_merge()</a></code> <code><a href="model_id_merge.html">model_id_split()</a></code>
 
-        </dt>
-        <dd>Merge/Split model output tbl <code>model_id</code> column</dd>
+      <dl></dl></div><div class="section level2">
 
-        <dt>
 
-          <code><a href="read_config.html">read_config()</a></code>
 
-        </dt>
-        <dd>Read a hub config file into R</dd>
 
-        <dt>
+      <dl><dt>
 
-          <code><a href="read_config_file.html">read_config_file()</a></code>
+          <code><a href="hub_con_output.html">hub_con_output</a></code>
 
         </dt>
-        <dd>Read a JSON config file from a path</dd>
-
-        <dt>
-
-          <code><a href="read_model_metadata.html">read_model_metadata()</a></code>
-
-        </dt>
-        <dd>Read a model metadata file into R</dd>
+        <dd>Example Hub model output data</dd>
 
         <dt>
 
@@ -315,43 +404,9 @@
 
         </dt>
         <dd>Hubverse model output standard column names</dd>
-
-        <dt>
-
-          <code><a href="subset_task_id_cols.html">subset_task_id_cols()</a></code> <code><a href="subset_task_id_cols.html">subset_std_cols()</a></code>
-
-        </dt>
-        <dd>Subset a <code>model_out_tbl</code> or submission <code>tbl</code>.</dd>
-
-        <dt>
-
-          <code><a href="subset_task_id_names.html">subset_task_id_names()</a></code>
-
-        </dt>
-        <dd>Subset a vector of column names to only include task IDs</dd>
-
-        <dt>
-
-          <code><a href="target-data-utils.html">get_date_col()</a></code> <code><a href="target-data-utils.html">get_observable_unit()</a></code> <code><a href="target-data-utils.html">get_versioned()</a></code> <code><a href="target-data-utils.html">get_has_output_type_ids()</a></code> <code><a href="target-data-utils.html">get_non_task_id_schema()</a></code> <code><a href="target-data-utils.html">has_target_data_config()</a></code>
-
-        </dt>
-        <dd>Get target data configuration properties</dd>
-
-        <dt>
-
-          <code><a href="validate_model_out_tbl.html">validate_model_out_tbl()</a></code>
-
-        </dt>
-        <dd>Validate a <code>model_out_tbl</code> object.</dd>
-
-        <dt>
-
-          <code><a href="version_equal.html">version_equal()</a></code> <code><a href="version_equal.html">version_gte()</a></code> <code><a href="version_equal.html">version_gt()</a></code> <code><a href="version_equal.html">version_lte()</a></code> <code><a href="version_equal.html">version_lt()</a></code>
-
-        </dt>
-        <dd>Compare hub config <code>schema_version</code>s to specific version numbers from a variety of sources</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
