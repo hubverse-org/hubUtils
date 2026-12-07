@@ -1,7 +1,8 @@
-# Header lines that print above the rows of a `model_out_tbl`. The
-# `model_out_tbl` method builds the lines every object has. Each output-type
-# subclass method names the subclass in the first line and adds its own lines
-# after them.
+# `tbl_sum()` methods return the lines that pillar prints as the header above
+# the rows of a `model_out_tbl`. pillar's `tbl_format_header()` prints each
+# named element as a `# name: value` line. The `model_out_tbl` method builds
+# the lines every object has. Each output-type subclass method names the
+# subclass in the first line and adds its own lines after them.
 
 #' @importFrom tibble tbl_sum
 #' @export
