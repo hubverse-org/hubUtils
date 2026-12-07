@@ -177,41 +177,36 @@
 #' @seealso [as_model_out_tbl()] to create a `model_out_tbl`, and
 #'   [get_joint_across()] for the task IDs that joint samples are drawn across.
 #' @name as_model_out_subclass
-#' @examples
-#' model_out_tbl <- as_model_out_tbl(hub_con_output)
+#' @examplesIf requireNamespace("hubExamples", quietly = TRUE)
+#' # Model output from one round of an example forecast hub.
+#' forecasts <- hubExamples::forecast_outputs
+#' forecasts <- forecasts[forecasts$reference_date == as.Date("2022-12-17"), ]
+#' model_out_tbl <- as_model_out_tbl(forecasts)
+#' model_out_tbl
+#'
+#' # Rows of other output types are dropped with a warning, and
 #' # `output_type_id` is converted to numeric.
 #' as_model_out_quantile(model_out_tbl)
 #'
-#' pmf <- as_model_out_tbl(data.frame(
-#'   model_id = "team1-model",
-#'   location = "US",
-#'   output_type = "pmf",
-#'   output_type_id = c("low", "moderate", "high"),
-#'   value = c(0.2, 0.5, 0.3)
-#' ))
+#' pmf <- model_out_tbl[model_out_tbl$output_type == "pmf", ]
 #' # Without an order, a pmf is nominal.
 #' as_model_out_pmf(pmf)
 #' # With an order, a pmf is ordinal, and `output_type_id` is an ordered
 #' # factor.
-#' as_model_out_pmf(pmf, output_type_id_order = c("low", "moderate", "high"))
-#'
-#' sample <- expand.grid(
-#'   model_id = "team1-model",
-#'   location = c("US", "01"),
-#'   horizon = 1:2,
-#'   output_type = "sample",
-#'   output_type_id = 1:2,
-#'   stringsAsFactors = FALSE
+#' as_model_out_pmf(
+#'   pmf,
+#'   output_type_id_order = c("low", "moderate", "high", "very high")
 #' )
-#' # Number the samples of each location separately.
-#' sample$output_type_id <- paste(sample$location, sample$output_type_id)
-#' sample$value <- seq_len(nrow(sample))
-#' sample <- as_model_out_tbl(sample)
+#'
+#' sample <- model_out_tbl[model_out_tbl$output_type == "sample", ]
 #' # Without a compound_taskid_set, samples are marginal.
 #' as_model_out_sample(sample)
-#' # With one, samples are joint. Here each sample is a trajectory across
-#' # horizons for one location.
-#' as_model_out_sample(sample, compound_taskid_set = "location")
+#' # With the hub's compound_taskid_set, samples are joint. Here each sample is
+#' # a trajectory across horizons for one location.
+#' as_model_out_sample(
+#'   sample,
+#'   compound_taskid_set = c("reference_date", "location")
+#' )
 NULL
 
 #' @rdname as_model_out_subclass
