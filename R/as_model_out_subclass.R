@@ -21,9 +21,10 @@
 #' | `as_model_out_sample()` | `"marginal"`, `"sample"` |
 #' | `as_model_out_sample()` with `compound_taskid_set` | `"joint"`, `"sample"` |
 #'
-#' The class before `"pmf"` or `"sample"` is the statistical type. A pmf is
-#' nominal when its categories have no order, such as variant names, and
-#' ordinal when they do, such as `"low"`, `"moderate"` and `"high"`. In
+#' The class before `"pmf"` or `"sample"` is the statistical type. A pmf
+#' prediction is for a nominal variable when its categories have no order,
+#' such as variant names, and for an ordinal variable when they do, such as
+#' `"low"`, `"moderate"` and `"high"`. In
 #' sample output, each sample is identified by its `output_type_id`.
 #' Sample output is marginal when each sample has rows for one combination of
 #' all task ID values, and joint when each sample is a draw across the values of
@@ -50,8 +51,10 @@
 #' present) are not checked.
 #'
 #' @section Joint samples:
-#' In joint sample output, each sample is a draw across the values of some task
-#' IDs, and `compound_taskid_set` sets which. For example, take task IDs
+#' In joint sample output, each sample is a draw from a joint distribution
+#' across the values of some task IDs, for one combination of the values of
+#' the other task IDs. `compound_taskid_set` lists the task IDs whose values
+#' are fixed. For example, take task IDs
 #' `location` and `horizon`, and `compound_taskid_set = "location"`. The rows
 #' for one location form a compound modeling task (see
 #' [compound modeling tasks](
@@ -72,17 +75,37 @@
 #' message proposes a `compound_taskid_set` under which every sample is
 #' complete, where one exists.
 #'
-#' A sample may also span several compound modeling tasks. In the example above,
-#' with `compound_taskid_set = "location"`, a sample drawn across all locations
-#' is coarser than the set, and is valid. Downstream tools use the dependence
-#' structure that `compound_taskid_set` sets, so they treat the rows of that
-#' sample for each location as a separate sample, and the dependence across
-#' locations is dropped. A message reports how many samples are coarser.
+#' `compound_taskid_set` sets the finest compound modeling task that a sample
+#' may cover, and a sample may also span several. In the example above, with
+#' `compound_taskid_set = "location"`, a sample drawn across all locations is
+#' coarser than the set, and is valid. Downstream tools typically use the
+#' dependence structure that `compound_taskid_set` sets, so they treat the
+#' rows of that sample for each location as a separate sample, and the
+#' dependence across locations is dropped. A message reports how many samples
+#' are coarser.
 #'
 #' A sample ID identifies a draw only within one round. Include the round ID
 #' column in `compound_taskid_set` when `model_out_tbl` has rows for more than
 #' one round. Without it, samples that reuse IDs across rounds are read as one
 #' sample drawn across rounds.
+#'
+#' Some hubs have derived task IDs, whose values are computed from other task
+#' IDs. For example, `target_end_date` is often `reference_date` plus
+#' `horizon` weeks. A sample with rows for one `reference_date` and one
+#' `horizon` therefore also has rows for only one `target_end_date`. So a
+#' derived task ID belongs in `compound_taskid_set` when every task ID it is
+#' derived from is in it. Take samples that each have rows for one
+#' `reference_date`, `location` and `horizon`, and so for one
+#' `target_end_date`. These samples are effectively marginal, so their set
+#' must include `target_end_date`: `c("reference_date", "location",
+#' "horizon", "target_end_date")`. If the set inadvertently leaves out
+#' `target_end_date`, as `c("reference_date", "location", "horizon")` does,
+#' the result is a joint object whose `joint_across` is `target_end_date`,
+#' despite each sample having rows for only one `target_end_date`, so there
+#' are no values of it for the sample to be drawn across. Joint scores or
+#' other joint analyses of such an object can be meaningless or misleading.
+#' The hub's documentation, such as its README, describes its derived task
+#' IDs and the task IDs they are derived from.
 #'
 #' @section Model output in a hub and downstream:
 #' In a hub, each entry of `model_tasks` in `tasks.json` has its own output
@@ -90,16 +113,24 @@
 #' own. Samples in different entries are independent.
 #'
 #' Downstream tools, such as those that plot, ensemble or score model output,
-#' work on model output that can easily combine rows from several rounds and
+#' work on model output that may combine rows from several rounds and
 #' `model_tasks` entries, each with its own settings. These tools assume the
 #' rows are comparable: one `compound_taskid_set` for all sample output and one
 #' `output_type_id_order` for all ordinal pmf output. Many also need these
 #' settings to work with the data. Scoring, for example, needs the task IDs that
-#' samples are joint across and the order of ordinal pmf categories. The
+#' samples are joint across and the order of the categories for pmf
+#' predictions of ordinal variables. The
 #' constructors take these values as arguments and store them as attributes of
 #' the object, so downstream tools can read them. The constructors check that
 #' all the rows of the object are consistent with these settings, for sample
 #' output as described in the Joint samples section.
+#'
+#' For ordinal pmf output, each category must mean the same thing in every
+#' row. A forecast may leave out optional categories. But rounds or
+#' `model_tasks` entries whose categories are defined differently, for
+#' example where a round adds a category between existing ones or splits one,
+#' are not comparable. Combined under one merged order, their scores change.
+#' Convert and score such output separately.
 #'
 #' For example, a hub config has two `model_tasks` entries, one for target
 #' `"wk inc flu hosp"` and one for target `"wk inc flu death"`. Each entry
@@ -111,7 +142,7 @@
 #' expected to be joint across both targets, and no sample has rows for both.
 #' With `"target"` added to the set,
 #' `c("reference_date", "location", "target")`, the conversion succeeds,
-#' because each sample is then expected to be joint across horizons only again.
+#' because then each sample is only required to be joint across horizons.
 #'
 #' Construct the object from the data you plan to pass to downstream tools,
 #' after any filtering or other changes. The constructors check the object when
@@ -127,17 +158,22 @@
 #' @param output_type_id_order A character vector of the pmf categories, in
 #'   order. Supply it for an ordinal pmf. Every category in the data must be
 #'   listed. `output_type_id` is converted to an ordered factor with levels in
-#'   this order. The default, `NULL`, returns a nominal pmf, with
+#'   this order, which must mean the same thing in every row (see Model output
+#'   in a hub and downstream). The default, `NULL`, returns a nominal pmf, with
 #'   `output_type_id` as an unordered factor.
 #' @param compound_taskid_set A character vector of task ID column names. Supply
-#'   it for joint sample output. The default, `NULL`, returns marginal sample
-#'   output, as does a set that lists every task ID column. See the Joint
-#'   samples section.
+#'   it for joint sample output. The hub's configured `compound_taskid_set`
+#'   is a good starting point. A coarser set, which lists fewer task IDs, can
+#'   suit a subset of the output whose samples are drawn across more task
+#'   IDs, for example to score that subset. The default, `NULL`, returns
+#'   marginal sample output, as does a set that lists every task ID column.
+#'   See the Joint samples section.
 #'
 #' @return An object of the output-type subclass, with only the rows of that
-#'   output type. Ordinal pmf output stores its `output_type_id_order`, and
-#'   joint sample output its `compound_taskid_set`, which sets its dependence
-#'   structure, each in an attribute of the same name.
+#'   output type. Ordinal pmf output has an attribute named
+#'   `output_type_id_order` and joint sample output has an attribute named
+#'   `compound_taskid_set`, storing the values of the corresponding arguments
+#'   for use by downstream tools.
 #' @seealso [as_model_out_tbl()] to create a `model_out_tbl`, and
 #'   [get_joint_across()] for the task IDs that joint samples are drawn across.
 #' @name as_model_out_subclass
@@ -539,11 +575,11 @@ check_compound_taskid_cols <- function(
 #' each compound modeling task it spans is checked on its own.
 #' `inform_spanning_samples()` reports how many such samples there are.
 #'
-#' On failure, the error can propose a new set: `compound_taskid_set` plus
-#' the `joint_across` task IDs that the incomplete samples do not cover. The
-#' set is proposed only if every sample is complete under it. If no
-#' `joint_across` task ID would be left, the error suggests omitting the set
-#' instead.
+#' On failure, the error can propose a new set: the existing
+#' `compound_taskid_set` plus the `joint_across` task IDs that the
+#' incomplete samples do not cover. The set is proposed only if every
+#' sample is complete under it. If no `joint_across` task ID would be left,
+#' the error suggests omitting the set instead.
 #' @noRd
 check_samples_complete <- function(
   x,

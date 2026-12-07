@@ -6,7 +6,8 @@
 #' as the `joint_across` argument of `as_forecast_multivariate_sample()`.
 #'
 #' @param compound_taskid_set A character vector of task IDs that comprise
-#'   the compound task ID set.
+#'   the compound task ID set. See the Joint samples section of
+#'   [as_model_out_sample()] for derived task IDs, such as `target_end_date`.
 #' @param task_ids A character vector of all task IDs, such as the task ID
 #'   columns of model output or the task IDs of a round in a hub config.
 #' @param call The execution environment of the function to name in error

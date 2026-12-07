@@ -49,19 +49,24 @@ as_model_out_sample(model_out_tbl, ...)
 \item{output_type_id_order}{A character vector of the pmf categories, in
 order. Supply it for an ordinal pmf. Every category in the data must be
 listed. \code{output_type_id} is converted to an ordered factor with levels in
-this order. The default, \code{NULL}, returns a nominal pmf, with
+this order, which must mean the same thing in every row (see Model output
+in a hub and downstream). The default, \code{NULL}, returns a nominal pmf, with
 \code{output_type_id} as an unordered factor.}
 
 \item{compound_taskid_set}{A character vector of task ID column names. Supply
-it for joint sample output. The default, \code{NULL}, returns marginal sample
-output, as does a set that lists every task ID column. See the Joint
-samples section.}
+it for joint sample output. The hub's configured \code{compound_taskid_set}
+is a good starting point. A coarser set, which lists fewer task IDs, can
+suit a subset of the output whose samples are drawn across more task
+IDs, for example to score that subset. The default, \code{NULL}, returns
+marginal sample output, as does a set that lists every task ID column.
+See the Joint samples section.}
 }
 \value{
 An object of the output-type subclass, with only the rows of that
-output type. Ordinal pmf output stores its \code{output_type_id_order}, and
-joint sample output its \code{compound_taskid_set}, which sets its dependence
-structure, each in an attribute of the same name.
+output type. Ordinal pmf output has an attribute named
+\code{output_type_id_order} and joint sample output has an attribute named
+\code{compound_taskid_set}, storing the values of the corresponding arguments
+for use by downstream tools.
 }
 \description{
 Each constructor keeps the rows of one output type in a \code{model_out_tbl}
@@ -86,9 +91,10 @@ and \code{"data.frame"}).\tabular{ll}{
 }
 
 
-The class before \code{"pmf"} or \code{"sample"} is the statistical type. A pmf is
-nominal when its categories have no order, such as variant names, and
-ordinal when they do, such as \code{"low"}, \code{"moderate"} and \code{"high"}. In
+The class before \code{"pmf"} or \code{"sample"} is the statistical type. A pmf
+prediction is for a nominal variable when its categories have no order,
+such as variant names, and for an ordinal variable when they do, such as
+\code{"low"}, \code{"moderate"} and \code{"high"}. In
 sample output, each sample is identified by its \code{output_type_id}.
 Sample output is marginal when each sample has rows for one combination of
 all task ID values, and joint when each sample is a draw across the values of
@@ -118,8 +124,10 @@ present) are not checked.
 }
 \section{Joint samples}{
 
-In joint sample output, each sample is a draw across the values of some task
-IDs, and \code{compound_taskid_set} sets which. For example, take task IDs
+In joint sample output, each sample is a draw from a joint distribution
+across the values of some task IDs, for one combination of the values of
+the other task IDs. \code{compound_taskid_set} lists the task IDs whose values
+are fixed. For example, take task IDs
 \code{location} and \code{horizon}, and \code{compound_taskid_set = "location"}. The rows
 for one location form a compound modeling task (see
 \href{https://docs.hubverse.io/en/latest/user-guide/sample-output-type.html#compound-modeling-tasks}{compound modeling tasks}). \code{horizon} is not in the set, so it is a joint across task ID: each sample
@@ -138,17 +146,36 @@ compound modeling task. Incomplete samples are an error, and the error
 message proposes a \code{compound_taskid_set} under which every sample is
 complete, where one exists.
 
-A sample may also span several compound modeling tasks. In the example above,
-with \code{compound_taskid_set = "location"}, a sample drawn across all locations
-is coarser than the set, and is valid. Downstream tools use the dependence
-structure that \code{compound_taskid_set} sets, so they treat the rows of that
-sample for each location as a separate sample, and the dependence across
-locations is dropped. A message reports how many samples are coarser.
+\code{compound_taskid_set} sets the finest compound modeling task that a sample
+may cover, and a sample may also span several. In the example above, with
+\code{compound_taskid_set = "location"}, a sample drawn across all locations is
+coarser than the set, and is valid. Downstream tools typically use the
+dependence structure that \code{compound_taskid_set} sets, so they treat the
+rows of that sample for each location as a separate sample, and the
+dependence across locations is dropped. A message reports how many samples
+are coarser.
 
 A sample ID identifies a draw only within one round. Include the round ID
 column in \code{compound_taskid_set} when \code{model_out_tbl} has rows for more than
 one round. Without it, samples that reuse IDs across rounds are read as one
 sample drawn across rounds.
+
+Some hubs have derived task IDs, whose values are computed from other task
+IDs. For example, \code{target_end_date} is often \code{reference_date} plus
+\code{horizon} weeks. A sample with rows for one \code{reference_date} and one
+\code{horizon} therefore also has rows for only one \code{target_end_date}. So a
+derived task ID belongs in \code{compound_taskid_set} when every task ID it is
+derived from is in it. Take samples that each have rows for one
+\code{reference_date}, \code{location} and \code{horizon}, and so for one
+\code{target_end_date}. These samples are effectively marginal, so their set
+must include \code{target_end_date}: \code{c("reference_date", "location", "horizon", "target_end_date")}. If the set inadvertently leaves out
+\code{target_end_date}, as \code{c("reference_date", "location", "horizon")} does,
+the result is a joint object whose \code{joint_across} is \code{target_end_date},
+despite each sample having rows for only one \code{target_end_date}, so there
+are no values of it for the sample to be drawn across. Joint scores or
+other joint analyses of such an object can be meaningless or misleading.
+The hub's documentation, such as its README, describes its derived task
+IDs and the task IDs they are derived from.
 }
 
 \section{Model output in a hub and downstream}{
@@ -158,16 +185,24 @@ type settings, and model output is validated against each entry on its
 own. Samples in different entries are independent.
 
 Downstream tools, such as those that plot, ensemble or score model output,
-work on model output that can easily combine rows from several rounds and
+work on model output that may combine rows from several rounds and
 \code{model_tasks} entries, each with its own settings. These tools assume the
 rows are comparable: one \code{compound_taskid_set} for all sample output and one
 \code{output_type_id_order} for all ordinal pmf output. Many also need these
 settings to work with the data. Scoring, for example, needs the task IDs that
-samples are joint across and the order of ordinal pmf categories. The
+samples are joint across and the order of the categories for pmf
+predictions of ordinal variables. The
 constructors take these values as arguments and store them as attributes of
 the object, so downstream tools can read them. The constructors check that
 all the rows of the object are consistent with these settings, for sample
 output as described in the Joint samples section.
+
+For ordinal pmf output, each category must mean the same thing in every
+row. A forecast may leave out optional categories. But rounds or
+\code{model_tasks} entries whose categories are defined differently, for
+example where a round adds a category between existing ones or splits one,
+are not comparable. Combined under one merged order, their scores change.
+Convert and score such output separately.
 
 For example, a hub config has two \code{model_tasks} entries, one for target
 \code{"wk inc flu hosp"} and one for target \code{"wk inc flu death"}. Each entry
@@ -179,7 +214,7 @@ with the \code{model_tasks} entries' \code{compound_taskid_set},
 expected to be joint across both targets, and no sample has rows for both.
 With \code{"target"} added to the set,
 \code{c("reference_date", "location", "target")}, the conversion succeeds,
-because each sample is then expected to be joint across horizons only again.
+because then each sample is only required to be joint across horizons.
 
 Construct the object from the data you plan to pass to downstream tools,
 after any filtering or other changes. The constructors check the object when
