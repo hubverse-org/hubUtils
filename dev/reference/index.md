@@ -5,6 +5,16 @@
 - [`as_config()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_config.md)
   : Coerce a config list to a config class object
 
+- [`as_model_out_quantile()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  [`as_model_out_cdf()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  [`as_model_out_mean()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  [`as_model_out_median()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  [`as_model_out_pmf()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  [`as_model_out_sample()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  :
+
+  Convert a `model_out_tbl` to an output-type subclass
+
 - [`as_model_out_tbl()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_tbl.md)
   :
 
@@ -38,6 +48,9 @@
   [`get_hub_file_formats()`](https://hubverse-org.github.io/hubUtils/dev/reference/get_hub_timezone.md)
   [`get_hub_derived_task_ids()`](https://hubverse-org.github.io/hubUtils/dev/reference/get_hub_timezone.md)
   : Get hub configuration fields
+
+- [`get_joint_across()`](https://hubverse-org.github.io/hubUtils/dev/reference/get_joint_across.md)
+  : Get the task IDs that samples are joint across
 
 - [`get_round_config()`](https://hubverse-org.github.io/hubUtils/dev/reference/get_round_config.md)
   : Get the configuration of a given round

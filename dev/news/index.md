@@ -2,6 +2,28 @@
 
 ## hubUtils (development version)
 
+- Added
+  [`as_model_out_quantile()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md),
+  [`as_model_out_cdf()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md),
+  [`as_model_out_mean()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md),
+  [`as_model_out_median()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md),
+  [`as_model_out_pmf()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+  and
+  [`as_model_out_sample()`](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md),
+  which convert a `<model_out_tbl>` to an output-type subclass with the
+  rows of one output type. In the result, quantile `output_type_id`
+  values are converted to numeric, and pmf `output_type_id` values are
+  converted to a factor: unordered for a nominal pmf, and ordered by
+  `output_type_id_order` for an ordinal pmf. Other output types keep
+  `output_type_id` as it is
+  ([\#324](https://github.com/hubverse-org/hubUtils/issues/324)).
+
+- Added
+  [`get_joint_across()`](https://hubverse-org.github.io/hubUtils/dev/reference/get_joint_across.md),
+  which returns the task IDs that joint samples are drawn across, given
+  a `compound_taskid_set` and all task IDs
+  ([\#324](https://github.com/hubverse-org/hubUtils/issues/324)).
+
 ## hubUtils 1.3.0
 
 CRAN release: 2026-10-29

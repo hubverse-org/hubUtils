@@ -82,6 +82,11 @@ as_model_out_tbl(
 
 A `model_out_tbl` class object.
 
+## See also
+
+[as_model_out_subclass](https://hubverse-org.github.io/hubUtils/dev/reference/as_model_out_subclass.md)
+to convert a `model_out_tbl` to an output-type subclass.
+
 ## Examples
 
 ``` r
