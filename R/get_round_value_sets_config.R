@@ -52,6 +52,8 @@
 #' - `output_type_ids`: a named list with a vector of allowed output type ID
 #'   values for each output type in the modeling task. An output type with no
 #'   `required` values is left out when `required_vals_only = TRUE`.
+#' @seealso [get_mt_discriminators()] for the columns that distinguish a
+#' round's modeling tasks.
 #' @export
 #' @importFrom rlang %||%
 #'

@@ -106,3 +106,7 @@ get_round_value_sets_config(
   output_types = "pmf"
 )
 }
+\seealso{
+\code{\link[=get_mt_discriminators]{get_mt_discriminators()}} for the columns that distinguish a
+round's modeling tasks.
+}
