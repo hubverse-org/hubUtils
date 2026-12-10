@@ -226,48 +226,37 @@ Without them, the constructor returns a nominal pmf or marginal samples.
 }
 
 \examples{
-model_out_tbl <- as_model_out_tbl(hub_con_output)
-quantile <- as_model_out_quantile(model_out_tbl)
-class(quantile)
+\dontshow{if (requireNamespace("hubExamples", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+# Model output from one round of an example forecast hub.
+forecasts <- hubExamples::forecast_outputs
+forecasts <- forecasts[forecasts$reference_date == as.Date("2022-12-17"), ]
+model_out_tbl <- as_model_out_tbl(forecasts)
+model_out_tbl
+
+# Rows of other output types are dropped with a warning, and
 # `output_type_id` is converted to numeric.
-head(quantile$output_type_id)
+as_model_out_quantile(model_out_tbl)
 
-pmf <- as_model_out_tbl(data.frame(
-  model_id = "team1-model",
-  location = "US",
-  output_type = "pmf",
-  output_type_id = c("low", "moderate", "high"),
-  value = c(0.2, 0.5, 0.3)
-))
+pmf <- model_out_tbl[model_out_tbl$output_type == "pmf", ]
 # Without an order, a pmf is nominal.
-class(as_model_out_pmf(pmf))
-# With an order, a pmf is ordinal and stores the order.
-ordinal <- as_model_out_pmf(
+as_model_out_pmf(pmf)
+# With an order, a pmf is ordinal, and `output_type_id` is an ordered
+# factor.
+as_model_out_pmf(
   pmf,
-  output_type_id_order = c("low", "moderate", "high")
+  output_type_id_order = c("low", "moderate", "high", "very high")
 )
-class(ordinal)
-attr(ordinal, "output_type_id_order")
 
-sample <- expand.grid(
-  model_id = "team1-model",
-  location = c("US", "01"),
-  horizon = 1:2,
-  output_type = "sample",
-  output_type_id = 1:2,
-  stringsAsFactors = FALSE
+sample <- model_out_tbl[model_out_tbl$output_type == "sample", ]
+# Without a compound_taskid_set, samples are marginal.
+as_model_out_sample(sample)
+# With the hub's compound_taskid_set, samples are joint. Here each sample is
+# a trajectory across horizons for one location.
+as_model_out_sample(
+  sample,
+  compound_taskid_set = c("reference_date", "location")
 )
-# Number the samples of each location separately.
-sample$output_type_id <- paste(sample$location, sample$output_type_id)
-sample$value <- seq_len(nrow(sample))
-sample <- as_model_out_tbl(sample)
-# Without a compound_taskid_set, a sample is marginal.
-class(as_model_out_sample(sample))
-# With one, a sample is joint. Here each sample is a trajectory across
-# horizons for one location.
-joint <- as_model_out_sample(sample, compound_taskid_set = "location")
-class(joint)
-attr(joint, "compound_taskid_set")
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=as_model_out_tbl]{as_model_out_tbl()}} to create a \code{model_out_tbl}, and

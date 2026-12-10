@@ -2,6 +2,8 @@
 
 * Added `as_model_out_quantile()`, `as_model_out_cdf()`, `as_model_out_mean()`, `as_model_out_median()`, `as_model_out_pmf()` and `as_model_out_sample()`, which convert a `<model_out_tbl>` to an output-type subclass with the rows of one output type. In the result, quantile `output_type_id` values are converted to numeric, and pmf `output_type_id` values are converted to a factor: unordered for a nominal pmf, and ordered by `output_type_id_order` for an ordinal pmf. Other output types keep `output_type_id` as it is (#324).
 
+* `<model_out_tbl>` objects and their output-type subclasses now print a header above their rows summarising their contents (#325).
+
 * Added `get_joint_across()`, which returns the task IDs that joint samples are drawn across, given a `compound_taskid_set` and all task IDs (#324).
 
 # hubUtils 1.3.0
