@@ -121,7 +121,7 @@ test_that("a joint sample prints after a column of its set is dropped", {
   )
   joint$location <- NULL
   header <- tbl_sum(joint)
-  expect_equal(unname(header["compound_taskid_set"]), "location")
+  expect_equal(unname(header["compound_taskid_set"]), "location (missing)")
   expect_equal(unname(header["joint_across"]), "horizon")
   expect_equal(unname(header["Compound modeling tasks"]), "1")
 })
@@ -145,4 +145,55 @@ test_that("a joint sample prints after its compound_taskid_set is removed", {
   expect_false("compound_taskid_set" %in% names(header))
   expect_equal(unname(header["joint_across"]), "location, horizon")
   expect_equal(unname(header["Compound modeling tasks"]), "1")
+})
+
+test_that("the output_type_id_order line shows the count, first and last", {
+  levels <- paste0("bin_", 1:40)
+  x <- as_model_out_tbl(data.frame(
+    model_id = "team1-model",
+    location = "US",
+    output_type = "pmf",
+    output_type_id = levels,
+    value = 1 / 40
+  ))
+  header <- tbl_sum(as_model_out_pmf(x, output_type_id_order = levels))
+  expect_equal(
+    unname(header["output_type_id_order"]),
+    paste0("[40] bin_1, bin_2, ", cli::symbol$ellipsis, ", bin_40")
+  )
+
+  header <- tbl_sum(
+    as_model_out_pmf(
+      pmf_tbl(),
+      output_type_id_order = c("low", "moderate", "high")
+    )
+  )
+  expect_equal(
+    unname(header["output_type_id_order"]),
+    "[3] low, moderate, high"
+  )
+})
+
+test_that("a zero-row model_out_tbl counts no output types or models", {
+  header <- tbl_sum(mixed_tbl()[0L, ])
+  expect_equal(unname(header["Output types"]), "[0]")
+  expect_equal(unname(header["Models"]), "[0]")
+})
+
+test_that("objects of other packages with a subclass name get no header", {
+  for (class in c(
+    "quantile",
+    "cdf",
+    "mean",
+    "median",
+    "nominal",
+    "ordinal",
+    "marginal",
+    "joint"
+  )) {
+    plain <- tibble::tibble(a = 1)
+    x <- plain
+    class(x) <- c(class, class(x))
+    expect_equal(tbl_sum(x), tbl_sum(plain), info = class)
+  }
 })

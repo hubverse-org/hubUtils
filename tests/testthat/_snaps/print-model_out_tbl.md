@@ -72,7 +72,7 @@
       # An ordinal pmf model_out_tbl: 3 x 5
       # Models:                       [1] team1-model
       # Task IDs:                     location
-      # output_type_id_order:         low, moderate, high
+      # output_type_id_order:         [3] low, moderate, high
         model_id    location output_type output_type_id value
       * <chr>       <chr>    <chr>       <ord>          <dbl>
       1 team1-model US       pmf         low              0.2

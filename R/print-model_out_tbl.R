@@ -1,8 +1,13 @@
 # `tbl_sum()` methods return the lines that pillar prints as the header above
 # the rows of a `model_out_tbl`. pillar's `tbl_format_header()` prints each
 # named element as a `# name: value` line. The `model_out_tbl` method builds
-# the lines every object has. Each output-type subclass method names the
-# subclass in the first line and adds its own lines after them.
+# the lines that every `model_out_tbl` has. Each output-type subclass method
+# renames the first line after the subclass, drops the "Output types" line
+# and adds its own lines at the end.
+#
+# Other packages can also use class names such as `joint`. S3 dispatch would
+# send their objects to these methods too, so each subclass method passes an
+# object that is not a `model_out_tbl` on to the next method.
 
 #' @importFrom tibble tbl_sum
 #' @export
@@ -22,40 +27,61 @@ tbl_sum.model_out_tbl <- function(x, ...) {
 
 #' @export
 tbl_sum.quantile <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   model_out_subclass_sum(NextMethod(), "A quantile")
 }
 
 #' @export
 tbl_sum.cdf <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   model_out_subclass_sum(NextMethod(), "A cdf")
 }
 
 #' @export
 tbl_sum.mean <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   model_out_subclass_sum(NextMethod(), "A mean")
 }
 
 #' @export
 tbl_sum.median <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   model_out_subclass_sum(NextMethod(), "A median")
 }
 
 #' @export
 tbl_sum.nominal <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   model_out_subclass_sum(NextMethod(), "A nominal pmf")
 }
 
 #' @export
 tbl_sum.ordinal <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   model_out_subclass_sum(
     NextMethod(),
     "An ordinal pmf",
-    output_type_id_order = toString(attr(x, "output_type_id_order"))
+    output_type_id_order = first_last_values(attr(x, "output_type_id_order"))
   )
 }
 
 #' @export
 tbl_sum.marginal <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   task_ids <- subset_task_id_names(names(x))
   model_out_subclass_sum(
     NextMethod(),
@@ -66,17 +92,22 @@ tbl_sum.marginal <- function(x, ...) {
 
 #' @export
 tbl_sum.joint <- function(x, ...) {
+  if (!inherits(x, "model_out_tbl")) {
+    return(NextMethod())
+  }
   task_ids <- subset_task_id_names(names(x))
   compound_taskid_set <- attr(x, "compound_taskid_set")
-  # Note that a modified object can lack a column its set names, for example
-  # after `dplyr::select()`, or lack the attribute. The `joint_across` and
-  # compound modeling task lines then leave them out, so the header still
-  # prints.
+  # Note that a modified object can lack a column named in its
+  # `compound_taskid_set` attribute, for example after `dplyr::select()`. The
+  # `compound_taskid_set` line marks such a column `(missing)`, and the
+  # `joint_across` and "Compound modeling tasks" lines leave it out. Without
+  # the attribute, the `compound_taskid_set` line is left out, `joint_across`
+  # lists every task ID and the count is 1.
   present <- intersect(as.character(compound_taskid_set), task_ids)
   model_out_subclass_sum(
     NextMethod(),
     "A joint sample",
-    compound_taskid_set = toString(compound_taskid_set),
+    compound_taskid_set = toString(flag_missing(compound_taskid_set, task_ids)),
     joint_across = toString(get_joint_across(present, task_ids)),
     "Compound modeling tasks" = n_compound_tasks(x, present)
   )
@@ -108,7 +139,7 @@ drop_empty_lines <- function(header) {
   header[nzchar(header)]
 }
 
-#' Count the distinct values of a column, followed by the first few of them
+#' Distinct value count and first distinct values of a vector
 #'
 #' For example `"[4] a, b, c, ..."`, with an ellipsis character.
 #' @noRd
@@ -118,7 +149,38 @@ first_values <- function(x, n = 3L) {
   if (length(values) > n) {
     shown <- paste0(shown, ", ", cli::symbol$ellipsis)
   }
-  paste0("[", length(values), "] ", shown)
+  paste0("[", length(values), "]", if (length(values) > 0L) " ", shown)
+}
+
+#' Value count, then the first and last values, of an `output_type_id_order`
+#'
+#' For example `"[40] bin_1, bin_2, ..., bin_40"`, with an ellipsis character.
+#' The last value is kept because it shows where the order ends.
+#' @noRd
+first_last_values <- function(x, n = 3L) {
+  if (length(x) == 0L) {
+    return("")
+  }
+  values <- as.character(x)
+  if (length(values) > n) {
+    values <- c(
+      utils::head(values, n - 1L),
+      cli::symbol$ellipsis,
+      utils::tail(values, 1L)
+    )
+  }
+  paste0("[", length(x), "] ", toString(values))
+}
+
+#' Task IDs of a set, with `(missing)` after those not in `task_ids`
+#'
+#' For example `"location (missing)"`.
+#' @noRd
+flag_missing <- function(set, task_ids) {
+  set <- as.character(set)
+  missing <- !set %in% task_ids
+  set[missing] <- paste(set[missing], "(missing)")
+  set
 }
 
 #' Count compound modeling tasks
