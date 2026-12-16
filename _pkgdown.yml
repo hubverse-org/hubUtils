@@ -33,6 +33,7 @@ reference:
       - starts_with("get_task_id_")
       - get_config_tid
       - get_derived_task_ids_config
+      - get_mt_discriminators
   - title: Target data configuration
     desc: >
       Get the properties a hub's `target-data.json` config sets.
