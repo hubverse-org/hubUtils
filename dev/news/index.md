@@ -18,6 +18,10 @@
   `output_type_id` as it is
   ([\#324](https://github.com/hubverse-org/hubUtils/issues/324)).
 
+- `<model_out_tbl>` objects and their output-type subclasses now print a
+  header above their rows summarising their contents
+  ([\#325](https://github.com/hubverse-org/hubUtils/issues/325)).
+
 - Added
   [`get_joint_across()`](https://hubverse-org.github.io/hubUtils/dev/reference/get_joint_across.md),
   which returns the task IDs that joint samples are drawn across, given

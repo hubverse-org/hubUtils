@@ -61,7 +61,10 @@ model_out_tbl <- expand.grid(
 convert_output_type(model_out_tbl,
   to = list("quantile" = ex_quantiles, "median" = NA)
 )
-#> # A tibble: 8 × 5
+#> # A model_out_tbl: 8 × 5
+#> # Output types:    [2] quantile, median
+#> # Models:          [1] A
+#> # Task IDs:        group1
 #>   model_id group1 output_type output_type_id value
 #> * <chr>     <dbl> <chr>                <dbl> <dbl>
 #> 1 A             1 quantile              0.25 0.375
@@ -82,7 +85,10 @@ quantile_levels <- rbind(
 convert_output_type(model_out_tbl,
   to = list("quantile" = quantile_levels)
 )
-#> # A tibble: 4 × 5
+#> # A model_out_tbl: 4 × 5
+#> # Output types:    [1] quantile
+#> # Models:          [1] A
+#> # Task IDs:        group1
 #>   model_id group1 output_type output_type_id value
 #> * <chr>     <dbl> <chr>                <dbl> <dbl>
 #> 1 A             1 quantile              0.5   1.09

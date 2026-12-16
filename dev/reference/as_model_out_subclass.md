@@ -248,59 +248,150 @@ for the task IDs that joint samples are drawn across.
 ## Examples
 
 ``` r
-model_out_tbl <- as_model_out_tbl(hub_con_output)
-quantile <- as_model_out_quantile(model_out_tbl)
-class(quantile)
-#> [1] "quantile"      "model_out_tbl" "tbl_df"        "tbl"          
-#> [5] "data.frame"   
+# Model output from one round of an example forecast hub.
+forecasts <- hubExamples::forecast_outputs
+forecasts <- forecasts[forecasts$reference_date == as.Date("2022-12-17"), ]
+model_out_tbl <- as_model_out_tbl(forecasts)
+model_out_tbl
+#> # A model_out_tbl: 5,112 × 9
+#> # Output types:    [6] quantile, median, mean, …
+#> # Models:          [3] Flusight-baseline, MOBS-GLEAM_FLUH, PSI-DICE
+#> # Task IDs:        reference_date, target, horizon, location, target_end_date
+#>    model_id   reference_date target horizon location target_end_date output_type
+#>  * <chr>      <date>         <chr>    <int> <chr>    <date>          <chr>      
+#>  1 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  2 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  3 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  4 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  5 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  6 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  7 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  8 Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   
+#>  9 Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   
+#> 10 Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   
+#> # ℹ 5,102 more rows
+#> # ℹ 2 more variables: output_type_id <chr>, value <dbl>
+
+# Rows of other output types are dropped with a warning, and
 # `output_type_id` is converted to numeric.
-head(quantile$output_type_id)
-#> [1] 0.010 0.025 0.050 0.100 0.150 0.200
+as_model_out_quantile(model_out_tbl)
+#> Warning: Dropped 4944 rows of output types "median", "mean", "sample", "pmf", and "cdf".
+#> # A quantile model_out_tbl: 168 × 9
+#> # Models:                   [3] Flusight-baseline, MOBS-GLEAM_FLUH, PSI-DICE
+#> # Task IDs:                 reference_date, target, horizon, location,
+#> #   target_end_date
+#>    model_id   reference_date target horizon location target_end_date output_type
+#>  * <chr>      <date>         <chr>    <int> <chr>    <date>          <chr>      
+#>  1 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  2 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  3 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  4 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  5 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  6 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  7 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   
+#>  8 Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   
+#>  9 Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   
+#> 10 Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   
+#> # ℹ 158 more rows
+#> # ℹ 2 more variables: output_type_id <dbl>, value <dbl>
 
-pmf <- as_model_out_tbl(data.frame(
-  model_id = "team1-model",
-  location = "US",
-  output_type = "pmf",
-  output_type_id = c("low", "moderate", "high"),
-  value = c(0.2, 0.5, 0.3)
-))
+pmf <- model_out_tbl[model_out_tbl$output_type == "pmf", ]
 # Without an order, a pmf is nominal.
-class(as_model_out_pmf(pmf))
-#> [1] "nominal"       "pmf"           "model_out_tbl" "tbl_df"       
-#> [5] "tbl"           "data.frame"   
-# With an order, a pmf is ordinal and stores the order.
-ordinal <- as_model_out_pmf(
+as_model_out_pmf(pmf)
+#> # A nominal pmf model_out_tbl: 96 × 9
+#> # Models:                      [3] Flusight-baseline, MOBS-GLEAM_FLUH, PSI-DICE
+#> # Task IDs:                    reference_date, target, horizon, location,
+#> #   target_end_date
+#>    model_id   reference_date target horizon location target_end_date output_type
+#>  * <chr>      <date>         <chr>    <int> <chr>    <date>          <chr>      
+#>  1 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  2 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  3 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  4 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  5 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  6 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  7 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  8 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  9 Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        
+#> 10 Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        
+#> # ℹ 86 more rows
+#> # ℹ 2 more variables: output_type_id <fct>, value <dbl>
+# With an order, a pmf is ordinal, and `output_type_id` is an ordered
+# factor.
+as_model_out_pmf(
   pmf,
-  output_type_id_order = c("low", "moderate", "high")
+  output_type_id_order = c("low", "moderate", "high", "very high")
 )
-class(ordinal)
-#> [1] "ordinal"       "pmf"           "model_out_tbl" "tbl_df"       
-#> [5] "tbl"           "data.frame"   
-attr(ordinal, "output_type_id_order")
-#> [1] "low"      "moderate" "high"    
+#> # An ordinal pmf model_out_tbl: 96 × 9
+#> # Models:                       [3] Flusight-baseline, MOBS-GLEAM_FLUH,
+#> #   PSI-DICE
+#> # Task IDs:                     reference_date, target, horizon, location,
+#> #   target_end_date
+#> # output_type_id_order:         [4] low, moderate, …, very high
+#>    model_id   reference_date target horizon location target_end_date output_type
+#>  * <chr>      <date>         <chr>    <int> <chr>    <date>          <chr>      
+#>  1 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  2 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  3 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  4 Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        
+#>  5 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  6 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  7 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  8 Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        
+#>  9 Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        
+#> 10 Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        
+#> # ℹ 86 more rows
+#> # ℹ 2 more variables: output_type_id <ord>, value <dbl>
 
-sample <- expand.grid(
-  model_id = "team1-model",
-  location = c("US", "01"),
-  horizon = 1:2,
-  output_type = "sample",
-  output_type_id = 1:2,
-  stringsAsFactors = FALSE
+sample <- model_out_tbl[model_out_tbl$output_type == "sample", ]
+# Without a compound_taskid_set, samples are marginal.
+as_model_out_sample(sample)
+#> # A marginal sample model_out_tbl: 2,400 × 9
+#> # Models:                          [3] Flusight-baseline, MOBS-GLEAM_FLUH,
+#> #   PSI-DICE
+#> # Task IDs:                        reference_date, target, horizon, location,
+#> #   target_end_date
+#> # Compound modeling tasks:         8
+#>    model_id   reference_date target horizon location target_end_date output_type
+#>  * <chr>      <date>         <chr>    <int> <chr>    <date>          <chr>      
+#>  1 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  2 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  3 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  4 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  5 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  6 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  7 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  8 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  9 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#> 10 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#> # ℹ 2,390 more rows
+#> # ℹ 2 more variables: output_type_id <chr>, value <dbl>
+# With the hub's compound_taskid_set, samples are joint. Here each sample is
+# a trajectory across horizons for one location.
+as_model_out_sample(
+  sample,
+  compound_taskid_set = c("reference_date", "location")
 )
-# Number the samples of each location separately.
-sample$output_type_id <- paste(sample$location, sample$output_type_id)
-sample$value <- seq_len(nrow(sample))
-sample <- as_model_out_tbl(sample)
-# Without a compound_taskid_set, a sample is marginal.
-class(as_model_out_sample(sample))
-#> [1] "marginal"      "sample"        "model_out_tbl" "tbl_df"       
-#> [5] "tbl"           "data.frame"   
-# With one, a sample is joint. Here each sample is a trajectory across
-# horizons for one location.
-joint <- as_model_out_sample(sample, compound_taskid_set = "location")
-class(joint)
-#> [1] "joint"         "sample"        "model_out_tbl" "tbl_df"       
-#> [5] "tbl"           "data.frame"   
-attr(joint, "compound_taskid_set")
-#> [1] "location"
+#> # A joint sample model_out_tbl: 2,400 × 9
+#> # Models:                       [3] Flusight-baseline, MOBS-GLEAM_FLUH,
+#> #   PSI-DICE
+#> # Task IDs:                     reference_date, target, horizon, location,
+#> #   target_end_date
+#> # compound_taskid_set:          reference_date, location
+#> # joint_across:                 target, horizon, target_end_date
+#> # Compound modeling tasks:      2
+#>    model_id   reference_date target horizon location target_end_date output_type
+#>  * <chr>      <date>         <chr>    <int> <chr>    <date>          <chr>      
+#>  1 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  2 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  3 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  4 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  5 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  6 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  7 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  8 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#>  9 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#> 10 Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     
+#> # ℹ 2,390 more rows
+#> # ℹ 2 more variables: output_type_id <chr>, value <dbl>
 ```

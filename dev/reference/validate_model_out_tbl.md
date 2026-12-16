@@ -24,7 +24,10 @@ error.
 ``` r
 md_out <- as_model_out_tbl(hub_con_output)
 validate_model_out_tbl(md_out)
-#> # A tibble: 92 × 8
+#> # A model_out_tbl: 92 × 8
+#> # Output types:    [1] quantile
+#> # Models:          [2] hub-baseline, hub-ensemble
+#> # Task IDs:        forecast_date, horizon, target, location
 #>    model_id     forecast_date horizon target location output_type output_type_id
 #>  * <chr>        <date>          <int> <chr>  <chr>    <chr>       <chr>         
 #>  1 hub-baseline 2023-05-08          1 wk ah… US       quantile    0.01          

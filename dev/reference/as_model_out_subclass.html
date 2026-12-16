@@ -258,61 +258,152 @@ Without them, the constructor returns a nominal pmf or marginal samples.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model_out_tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="as_model_out_tbl.html">as_model_out_tbl</a></span><span class="op">(</span><span class="va">hub_con_output</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">quantile</span> <span class="op">&lt;-</span> <span class="fu">as_model_out_quantile</span><span class="op">(</span><span class="va">model_out_tbl</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">quantile</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "quantile"      "model_out_tbl" "tbl_df"        "tbl"          </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "data.frame"   </span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Model output from one round of an example forecast hub.</span></span></span>
+<span class="r-in"><span><span class="va">forecasts</span> <span class="op">&lt;-</span> <span class="fu">hubExamples</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/hubExamples/man/forecast_data.html" class="external-link">forecast_outputs</a></span></span></span>
+<span class="r-in"><span><span class="va">forecasts</span> <span class="op">&lt;-</span> <span class="va">forecasts</span><span class="op">[</span><span class="va">forecasts</span><span class="op">$</span><span class="va">reference_date</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2022-12-17"</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">model_out_tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="as_model_out_tbl.html">as_model_out_tbl</a></span><span class="op">(</span><span class="va">forecasts</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">model_out_tbl</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A model_out_tbl: 5,112 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Output types:    [6] quantile, median, mean, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Models:          [3] Flusight-baseline, MOBS-GLEAM_FLUH, PSI-DICE</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Task IDs:        reference_date, target, horizon, location, target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_id   reference_date target horizon location target_end_date output_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5,102 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: output_type_id &lt;chr&gt;, value &lt;dbl&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Rows of other output types are dropped with a warning, and</span></span></span>
 <span class="r-in"><span><span class="co"># `output_type_id` is converted to numeric.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">quantile</span><span class="op">$</span><span class="va">output_type_id</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.010 0.025 0.050 0.100 0.150 0.200</span>
+<span class="r-in"><span><span class="fu">as_model_out_quantile</span><span class="op">(</span><span class="va">model_out_tbl</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Dropped 4944 rows of output types <span style="color: #0000BB;">"median"</span>, <span style="color: #0000BB;">"mean"</span>, <span style="color: #0000BB;">"sample"</span>, <span style="color: #0000BB;">"pmf"</span>, and <span style="color: #0000BB;">"cdf"</span>.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A quantile model_out_tbl: 168 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Models:                   [3] Flusight-baseline, MOBS-GLEAM_FLUH, PSI-DICE</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Task IDs:                 reference_date, target, horizon, location,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_id   reference_date target horizon location target_end_date output_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Flusight-… 2022-12-17     wk in…       1 25       2022-12-24      quantile   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 158 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: output_type_id &lt;dbl&gt;, value &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">pmf</span> <span class="op">&lt;-</span> <span class="fu"><a href="as_model_out_tbl.html">as_model_out_tbl</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  model_id <span class="op">=</span> <span class="st">"team1-model"</span>,</span></span>
-<span class="r-in"><span>  location <span class="op">=</span> <span class="st">"US"</span>,</span></span>
-<span class="r-in"><span>  output_type <span class="op">=</span> <span class="st">"pmf"</span>,</span></span>
-<span class="r-in"><span>  output_type_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"moderate"</span>, <span class="st">"high"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.3</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">pmf</span> <span class="op">&lt;-</span> <span class="va">model_out_tbl</span><span class="op">[</span><span class="va">model_out_tbl</span><span class="op">$</span><span class="va">output_type</span> <span class="op">==</span> <span class="st">"pmf"</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="co"># Without an order, a pmf is nominal.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="fu">as_model_out_pmf</span><span class="op">(</span><span class="va">pmf</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nominal"       "pmf"           "model_out_tbl" "tbl_df"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "tbl"           "data.frame"   </span>
-<span class="r-in"><span><span class="co"># With an order, a pmf is ordinal and stores the order.</span></span></span>
-<span class="r-in"><span><span class="va">ordinal</span> <span class="op">&lt;-</span> <span class="fu">as_model_out_pmf</span><span class="op">(</span></span></span>
+<span class="r-in"><span><span class="fu">as_model_out_pmf</span><span class="op">(</span><span class="va">pmf</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A nominal pmf model_out_tbl: 96 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Models:                      [3] Flusight-baseline, MOBS-GLEAM_FLUH, PSI-DICE</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Task IDs:                    reference_date, target, horizon, location,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_id   reference_date target horizon location target_end_date output_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 86 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: output_type_id &lt;fct&gt;, value &lt;dbl&gt;</span></span>
+<span class="r-in"><span><span class="co"># With an order, a pmf is ordinal, and `output_type_id` is an ordered</span></span></span>
+<span class="r-in"><span><span class="co"># factor.</span></span></span>
+<span class="r-in"><span><span class="fu">as_model_out_pmf</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">pmf</span>,</span></span>
-<span class="r-in"><span>  output_type_id_order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"moderate"</span>, <span class="st">"high"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  output_type_id_order <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="st">"moderate"</span>, <span class="st">"high"</span>, <span class="st">"very high"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">ordinal</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "ordinal"       "pmf"           "model_out_tbl" "tbl_df"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "tbl"           "data.frame"   </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ordinal</span>, <span class="st">"output_type_id_order"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "low"      "moderate" "high"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># An ordinal pmf model_out_tbl: 96 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Models:                       [3] Flusight-baseline, MOBS-GLEAM_FLUH,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   PSI-DICE</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Task IDs:                     reference_date, target, horizon, location,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># output_type_id_order:         [4] low, moderate, …, very high</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_id   reference_date target horizon location target_end_date output_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Flusight-… 2022-12-17     wk fl…       0 25       2022-12-17      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Flusight-… 2022-12-17     wk fl…       1 25       2022-12-24      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Flusight-… 2022-12-17     wk fl…       2 25       2022-12-31      pmf        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 86 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: output_type_id &lt;ord&gt;, value &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html" class="external-link">expand.grid</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  model_id <span class="op">=</span> <span class="st">"team1-model"</span>,</span></span>
-<span class="r-in"><span>  location <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"US"</span>, <span class="st">"01"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  horizon <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  output_type <span class="op">=</span> <span class="st">"sample"</span>,</span></span>
-<span class="r-in"><span>  output_type_id <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>,</span></span>
-<span class="r-in"><span>  stringsAsFactors <span class="op">=</span> <span class="cn">FALSE</span></span></span>
+<span class="r-in"><span><span class="va">sample</span> <span class="op">&lt;-</span> <span class="va">model_out_tbl</span><span class="op">[</span><span class="va">model_out_tbl</span><span class="op">$</span><span class="va">output_type</span> <span class="op">==</span> <span class="st">"sample"</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="co"># Without a compound_taskid_set, samples are marginal.</span></span></span>
+<span class="r-in"><span><span class="fu">as_model_out_sample</span><span class="op">(</span><span class="va">sample</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A marginal sample model_out_tbl: 2,400 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Models:                          [3] Flusight-baseline, MOBS-GLEAM_FLUH,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   PSI-DICE</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Task IDs:                        reference_date, target, horizon, location,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Compound modeling tasks:         8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_id   reference_date target horizon location target_end_date output_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,390 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: output_type_id &lt;chr&gt;, value &lt;dbl&gt;</span></span>
+<span class="r-in"><span><span class="co"># With the hub's compound_taskid_set, samples are joint. Here each sample is</span></span></span>
+<span class="r-in"><span><span class="co"># a trajectory across horizons for one location.</span></span></span>
+<span class="r-in"><span><span class="fu">as_model_out_sample</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">sample</span>,</span></span>
+<span class="r-in"><span>  compound_taskid_set <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"reference_date"</span>, <span class="st">"location"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Number the samples of each location separately.</span></span></span>
-<span class="r-in"><span><span class="va">sample</span><span class="op">$</span><span class="va">output_type_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">sample</span><span class="op">$</span><span class="va">location</span>, <span class="va">sample</span><span class="op">$</span><span class="va">output_type_id</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sample</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">sample</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="as_model_out_tbl.html">as_model_out_tbl</a></span><span class="op">(</span><span class="va">sample</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="co"># Without a compound_taskid_set, a sample is marginal.</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="fu">as_model_out_sample</span><span class="op">(</span><span class="va">sample</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "marginal"      "sample"        "model_out_tbl" "tbl_df"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "tbl"           "data.frame"   </span>
-<span class="r-in"><span><span class="co"># With one, a sample is joint. Here each sample is a trajectory across</span></span></span>
-<span class="r-in"><span><span class="co"># horizons for one location.</span></span></span>
-<span class="r-in"><span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu">as_model_out_sample</span><span class="op">(</span><span class="va">sample</span>, compound_taskid_set <span class="op">=</span> <span class="st">"location"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">class</a></span><span class="op">(</span><span class="va">joint</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "joint"         "sample"        "model_out_tbl" "tbl_df"       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5] "tbl"           "data.frame"   </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">joint</span>, <span class="st">"compound_taskid_set"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "location"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A joint sample model_out_tbl: 2,400 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Models:                       [3] Flusight-baseline, MOBS-GLEAM_FLUH,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   PSI-DICE</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Task IDs:                     reference_date, target, horizon, location,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># compound_taskid_set:          reference_date, location</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># joint_across:                 target, horizon, target_end_date</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># Compound modeling tasks:      2</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    model_id   reference_date target horizon location target_end_date output_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;date&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> Flusight-… 2022-12-17     wk in…       0 25       2022-12-17      sample     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,390 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: output_type_id &lt;chr&gt;, value &lt;dbl&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
