@@ -58,10 +58,11 @@
 #'   column, the index of the modeling task in the round's `model_tasks`. It
 #'   has a row for each unique combination of values of `columns` that a
 #'   modeling task allows, with each `output_type_id` next to its
-#'   `output_type`. A column whose values have different types in different
-#'   modeling tasks, such as numeric quantile levels and pmf categories, is
-#'   character. Other columns keep the type the config gives them. `NULL` when
-#'   `columns` is `NULL`.
+#'   `output_type`. `output_type_id` is character when the round has both
+#'   numeric values, such as quantile levels, and character values, such as
+#'   pmf categories. Numbers are then written in full, for example `"100000"`.
+#'   Other columns keep the type the config gives them. `NULL` when `columns`
+#'   is `NULL`.
 #'
 #'   Joining `lookup` to rows of model output on `columns` matches each row to
 #'   its modeling task, with an exception for sample rows (see below). Rows of
@@ -69,6 +70,10 @@
 #'   of `columns`. The join reads only `columns`, so it assumes the data in the
 #'   other columns is valid against the round's config, as it is once it has
 #'   passed the hub's validation of submissions.
+#'
+#'   Where `columns` includes `output_type_id`, check that it has the same type
+#'   in `lookup` and in the model output before joining. For example, quantile
+#'   levels can be numeric in `lookup` but character in the model output.
 #'
 #'   Note that the config does not list sample IDs, so under `sample`,
 #'   `output_type_id` is `NA` in `lookup`. It stands for any sample ID. Where
@@ -98,14 +103,13 @@ get_mt_discriminators <- function(
   ),
   call = rlang::current_env()
 ) {
-  dims <- get_round_value_sets_config(
+  value_sets <- get_round_value_sets_config(
     config_tasks,
     round_id,
     derived_task_ids = derived_task_ids,
     call = call
-  ) |>
-    purrr::map(build_mt_dims)
-  n_mt <- length(dims)
+  )
+  n_mt <- length(value_sets)
 
   if (n_mt == 1L) {
     return(
@@ -118,18 +122,13 @@ get_mt_discriminators <- function(
     )
   }
 
-  keys <- purrr::map(dims, \(mt) purrr::map(mt, as_character_dim))
   pairs <- utils::combn(n_mt, 2L, simplify = FALSE)
   # One row per pair of modeling tasks, one column per dimension: whether that
   # dimension distinguishes the pair.
   separates <- purrr::map(
     pairs,
     \(pair) {
-      purrr::map2_lgl(
-        keys[[pair[1L]]],
-        keys[[pair[2L]]],
-        \(x, y) !any(vctrs::vec_in(x, y))
-      )
+      is_distinguishing_dim(value_sets[[pair[1L]]], value_sets[[pair[2L]]])
     }
   ) |>
     do.call(what = rbind)
@@ -149,6 +148,7 @@ get_mt_discriminators <- function(
     )
   }
 
+  dims <- purrr::map(harmonise_output_type_ids(value_sets), build_mt_dims)
   chosen <- find_discriminating_dims(separates, dims)
   lookup <- build_mt_lookup(dims, chosen)
   columns <- setdiff(names(lookup), "mt_idx")
@@ -158,6 +158,50 @@ get_mt_discriminators <- function(
     single_column_key = length(columns) == 1L,
     collisions = NULL
   )
+}
+
+# Return, for each dimension, whether it distinguishes two modeling tasks.
+# Note that `%in%` matches `NA` to `NA`, so two modeling tasks that both allow
+# `NA` in a dimension are not distinguished by it.
+is_distinguishing_dim <- function(x, y) {
+  disjoint <- \(a, b) !any(a %in% b)
+  x_ids <- x[["output_type_ids"]]
+  y_ids <- y[["output_type_ids"]]
+  shared <- intersect(names(x_ids), names(y_ids))
+  c(
+    purrr::map2_lgl(x[["task_ids"]], y[["task_ids"]], disjoint),
+    output_type = length(shared) == 0L,
+    output_type_id = all(
+      purrr::map2_lgl(x_ids[shared], y_ids[shared], disjoint)
+    )
+  )
+}
+
+# `output_type_id` is one column in `lookup`, so when any of its values are
+# character, its numeric values are converted to character too. Note that
+# `as.character()` would write 100000 as `"1e+05"`, which does not match the
+# `"100000"` in model output.
+harmonise_output_type_ids <- function(value_sets) {
+  ids <- purrr::map(value_sets, "output_type_ids")
+  if (!is.character(unlist(ids))) {
+    return(value_sets)
+  }
+  purrr::map(value_sets, \(mt) {
+    mt[["output_type_ids"]] <- purrr::map_if(
+      mt[["output_type_ids"]],
+      is.numeric,
+      \(x) {
+        format(
+          x,
+          scientific = FALSE,
+          digits = 15L,
+          trim = TRUE,
+          drop0trailing = TRUE
+        )
+      }
+    )
+    mt
+  })
 }
 
 # Split a modeling task's value sets into dimensions: one per task ID,
@@ -182,14 +226,6 @@ build_mt_dims <- function(value_set) {
         vctrs::vec_unique()
     )
   )
-}
-
-# Values are compared as character, because the same value can have
-# different types in different modeling tasks, such as `1L` and `1` for a
-# horizon. Note that `vctrs::vec_in()` matches `NA` to `NA`, so two modeling
-# tasks that both allow `NA` are not distinguished by it.
-as_character_dim <- function(dim) {
-  tibble::as_tibble(purrr::map(dim, as.character))
 }
 
 # Return the names of the smallest set of dimensions that distinguishes every
@@ -219,11 +255,9 @@ find_discriminating_dims <- function(separates, dims) {
 }
 
 # One row per combination of the values each modeling task allows in the
-# chosen dimensions, with the modeling task's index. A column whose values
-# have different types in different modeling tasks, such as numeric quantile
-# levels and pmf categories in `output_type_id`, is returned as character.
+# chosen dimensions, with the modeling task's index.
 build_mt_lookup <- function(dims, chosen) {
-  lookups <- purrr::imap(
+  purrr::imap(
     dims,
     \(mt, idx) {
       dfs <- unname(mt[chosen])
@@ -236,21 +270,6 @@ build_mt_lookup <- function(dims, chosen) {
         mt_idx = idx
       )
     }
-  )
-  for (col in setdiff(names(lookups[[1L]]), "mt_idx")) {
-    compatible <- tryCatch(
-      {
-        vctrs::vec_ptype_common(!!!purrr::map(lookups, col))
-        TRUE
-      },
-      vctrs_error_incompatible_type = \(e) FALSE
-    )
-    if (!compatible) {
-      lookups <- purrr::map(lookups, \(df) {
-        df[[col]] <- as.character(df[[col]])
-        df
-      })
-    }
-  }
-  purrr::list_rbind(lookups)
+  ) |>
+    purrr::list_rbind()
 }

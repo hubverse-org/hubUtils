@@ -41,10 +41,11 @@ modeling task. \code{NULL} when some modeling tasks cannot be distinguished.
 column, the index of the modeling task in the round's \code{model_tasks}. It
 has a row for each unique combination of values of \code{columns} that a
 modeling task allows, with each \code{output_type_id} next to its
-\code{output_type}. A column whose values have different types in different
-modeling tasks, such as numeric quantile levels and pmf categories, is
-character. Other columns keep the type the config gives them. \code{NULL} when
-\code{columns} is \code{NULL}.
+\code{output_type}. \code{output_type_id} is character when the round has both
+numeric values, such as quantile levels, and character values, such as
+pmf categories. Numbers are then written in full, for example \code{"100000"}.
+Other columns keep the type the config gives them. \code{NULL} when \code{columns}
+is \code{NULL}.
 
 Joining \code{lookup} to rows of model output on \code{columns} matches each row to
 its modeling task, with an exception for sample rows (see below). Rows of
@@ -52,6 +53,10 @@ target data can be matched in the same way, where the target data has all
 of \code{columns}. The join reads only \code{columns}, so it assumes the data in the
 other columns is valid against the round's config, as it is once it has
 passed the hub's validation of submissions.
+
+Where \code{columns} includes \code{output_type_id}, check that it has the same type
+in \code{lookup} and in the model output before joining. For example, quantile
+levels can be numeric in \code{lookup} but character in the model output.
 
 Note that the config does not list sample IDs, so under \code{sample},
 \code{output_type_id} is \code{NA} in \code{lookup}. It stands for any sample ID. Where

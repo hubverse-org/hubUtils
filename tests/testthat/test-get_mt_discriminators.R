@@ -19,7 +19,7 @@ discr_mt <- function(
     output_type,
     \(ids, type) {
       value <- list(type = "double", minimum = 0)
-      if (type == "pmf") {
+      if (type %in% c("pmf", "cdf")) {
         value[["maximum"]] <- 1
       }
       list(
@@ -214,6 +214,36 @@ test_that("lookup columns with mixed types across modeling tasks are character",
   )
 })
 
+test_that("numbers in a character lookup column are written in full", {
+  out <- discr(
+    discr_mt(output_type = list(cdf = c(0.5, 100000))),
+    discr_mt(output_type = list(cdf = 200000L, pmf = "low"))
+  )
+  expect_identical(
+    out[["lookup"]],
+    tibble::tibble(
+      output_type = c("cdf", "cdf", "cdf", "pmf"),
+      output_type_id = c("0.5", "100000", "200000", "low"),
+      mt_idx = c(1L, 1L, 2L, 2L)
+    )
+  )
+})
+
+test_that("numbers are written in full next to character values in one modeling task", {
+  out <- discr(
+    discr_mt(output_type = list(cdf = c(0.5, 100000), pmf = "low")),
+    discr_mt(output_type = list(cdf = 200000L))
+  )
+  expect_identical(
+    out[["lookup"]],
+    tibble::tibble(
+      output_type = c("cdf", "cdf", "pmf", "cdf"),
+      output_type_id = c("0.5", "100000", "low", "200000"),
+      mt_idx = c(1L, 1L, 1L, 2L)
+    )
+  )
+})
+
 test_that("a task ID a modeling task does not use is distinguished by NA", {
   out <- discr(
     discr_mt(horizon = 1:2),
@@ -268,6 +298,19 @@ test_that("collisions are reported, not raised", {
       single_column_key = NULL,
       collisions = tibble::tibble(mt_idx_x = 1L, mt_idx_y = 3L)
     )
+  )
+})
+
+test_that("a number is the same value as an integer and as a double", {
+  # The `0.5` makes the second modeling task's cdf thresholds doubles.
+  out <- discr(
+    discr_mt(output_type = list(cdf = 100000L)),
+    discr_mt(output_type = list(cdf = c(0.5, 100000)))
+  )
+  expect_null(out[["columns"]])
+  expect_identical(
+    out[["collisions"]],
+    tibble::tibble(mt_idx_x = 1L, mt_idx_y = 2L)
   )
 })
 
