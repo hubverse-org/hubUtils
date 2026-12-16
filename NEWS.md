@@ -4,6 +4,8 @@
 
 * Added `get_mt_discriminators()`, which returns, from a tasks config, what is needed to match rows of model output to the modeling tasks of a round: the columns that distinguish the modeling tasks, and a lookup of the values each modeling task allows in them. It also reports any pairs of modeling tasks that cannot be distinguished (#293).
 
+* `<model_out_tbl>` objects and their output-type subclasses now print a header above their rows summarising their contents (#325).
+
 * Added `get_joint_across()`, which returns the task IDs that joint samples are drawn across, given a `compound_taskid_set` and all task IDs (#324).
 
 # hubUtils 1.3.0
